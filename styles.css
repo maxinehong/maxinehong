@@ -1,0 +1,322 @@
+:root {
+  --bg: #fafaf8;
+  --ink: #111111;
+  --muted: #6b6b66;
+  --line: rgba(17, 17, 17, 0.12);
+  --gutter: clamp(16px, 3vw, 48px);
+  /* Controls how much of the front page the name fills — raise or lower to taste */
+  --name-size: min(13vw, 21vh);
+  --hand: "Nothing You Could Do", cursive;
+  --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;     /* tabs glide to their section */
+}
+
+/* ---------- Cursor: three sage-green twinkle stars ---------- */
+/* The click point is the centre of the big star (9 9). */
+
+html, body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%239caf88' stroke='%235b6e50' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, auto;
+}
+
+a, summary, button {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%239caf88' stroke='%235b6e50' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, pointer;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tiny stars that trail behind the cursor (created in the script in index.html) */
+.trail-star {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.trail-star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #9caf88;
+  stroke: #5b6e50;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+/* ---------- Tabs (pinned to the top) ---------- */
+
+.tabs {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  gap: 22px;
+  padding: var(--gutter);
+  padding-top: calc(var(--gutter) * 0.75);
+}
+
+.tabs a {
+  font-family: var(--hand);
+  font-size: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 2px 6px;
+  background: var(--bg);
+  border-radius: 4px;
+}
+
+.tabs a:hover {
+  opacity: 0.6;
+}
+
+.tabs a.active {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* ---------- Front page ---------- */
+
+.hero {
+  min-height: 100vh;
+  padding: var(--gutter);
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-family: var(--hand);
+  font-size: var(--name-size);
+  font-weight: 400;
+  line-height: 1.05;
+  text-align: left;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  min-height: 100vh;
+  padding: calc(var(--gutter) + 56px) var(--gutter) var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.section-title {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 64px);
+  margin-bottom: 28px;
+}
+
+.section p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 520px;
+}
+
+.section p + p {
+  margin-top: 14px;
+}
+
+/* ---------- About me ---------- */
+
+.about {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gutter);
+}
+
+.about-text {
+  flex: 1;
+}
+
+.doodle {
+  height: min(calc(100vh - 2 * var(--gutter) - 56px), 900px);
+  aspect-ratio: 200 / 600;
+  flex: 0 0 auto;
+}
+
+/* On narrow screens, drawing goes under the text */
+@media (max-width: 720px) {
+  .about {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .about-text {
+    align-self: stretch;
+  }
+
+  .doodle {
+    height: 80vh;
+  }
+}
+
+/* ---------- Projects ---------- */
+
+.projects {
+  list-style: none;
+  display: grid;
+  gap: 28px;
+  max-width: 560px;
+}
+
+.projects li {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.projects h3 {
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* ---------- Album ---------- */
+
+/* Photos flow into columns and keep their own shape (nothing gets cropped) */
+.album-grid {
+  columns: 3 280px;
+  column-gap: 18px;
+}
+
+/* Polaroid-style frame: thin white edge, a bit thicker at the bottom */
+.photo {
+  position: relative;
+  break-inside: avoid;
+  margin-bottom: 22px;
+  padding: 8px 8px 26px;
+  background: #ffffff;
+}
+
+/* Sketchy pen outline drawn around each polaroid (added by the script in index.html) */
+.drawn-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawn-border path {
+  vector-effect: non-scaling-stroke;   /* line stays the same thickness on every photo size */
+}
+
+.drawn-border .second-pass {
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Caption slides up over the photo on hover */
+.photo figcaption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 26px;
+  padding: 40px 14px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  color: #ffffff;
+  font-family: var(--hand);
+  font-size: 20px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+/* Little map pin in front of a location */
+.nav-icon {
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 5px;
+  vertical-align: -0.1em;
+  fill: currentColor;
+}
+
+.photo:hover figcaption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Phones and tablets can't hover, so show the caption under each photo instead */
+@media (hover: none) {
+  .photo {
+    padding-bottom: 10px;
+  }
+
+  .photo figcaption {
+    position: static;
+    opacity: 1;
+    transform: none;
+    background: none;
+    color: var(--ink);
+    padding: 6px 0 0;
+    font-size: 18px;
+  }
+}
+
+/* ---------- Social icons (bottom of front page) ---------- */
+
+.socials {
+  margin-top: auto;            /* pushes the icons to the bottom */
+  padding-top: 48px;
+  display: flex;
+  gap: 14px;
+}
+
+.socials a {
+  display: block;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  transition: transform 0.2s ease;
+}
+
+.socials a:hover {
+  transform: rotate(-6deg) scale(1.08);   /* little wiggle on hover */
+}
+
+.socials svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.socials svg .fill {
+  fill: currentColor;
+  stroke: none;
+}

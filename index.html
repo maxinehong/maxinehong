@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maxine Hong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Small tabs pinned to the top; clicking one scrolls to that section -->
+  <nav class="tabs">
+    <a href="#about">about me</a>
+    <a href="#projects">projects</a>
+    <a href="#album">album</a>
+  </nav>
+
+  <!-- ===== Front page ===== -->
+  <header class="hero" id="top">
+    <h1 class="name">Maxine<br>Hong</h1>
+
+    <div class="socials">
+      <!-- Hand-drawn LinkedIn icon -->
+      <a href="https://www.linkedin.com/in/maxine-hong" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M9 7.5 C17 6.8 31 7.2 40 7.8 C41.2 8 41 9.5 41 11 C40.6 20 41.2 30 40.5 39.5 C40.3 40.8 39 41 37.5 41 C28 41.3 18 40.6 8.5 40.8 C7.4 40.7 7 39.6 7.1 38 C7.5 28 6.8 18 7.3 9.6 C7.4 8.2 8 7.6 9.6 7.4"/>
+          <circle class="fill" cx="15.5" cy="14.8" r="1.7"/>
+          <path d="M15.4 20.5 C15.6 25 15.3 29.5 15.6 34.5"/>
+          <path d="M22 20.8 C22.2 25.5 21.9 30 22.1 34.6"/>
+          <path d="M22.1 25.5 C23.5 21.5 31.5 19.8 32.6 25 C33 28 32.6 31.5 32.9 34.6"/>
+        </svg>
+      </a>
+
+      <!-- Hand-drawn Instagram icon -->
+      <a href="https://www.instagram.com/_maxinehong" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M14 7.6 C21 7 28 7.3 34 7.7 C38.5 8 40.6 10.5 40.7 14.5 C41 21 40.6 27.5 40.8 34 C40.7 38.4 38 40.6 33.8 40.7 C27 41 20.5 40.6 14 40.8 C9.6 40.6 7.3 38.2 7.3 33.8 C7 27 7.5 20.5 7.2 14.2 C7.4 10 9.8 7.8 14.6 7.4"/>
+          <path d="M24.3 16.4 C28.8 16.2 31.9 19.6 31.6 24.2 C31.4 28.6 28.2 31.8 23.8 31.6 C19.4 31.5 16.3 28.3 16.5 23.8 C16.7 19.6 19.8 16.3 24.9 16.7"/>
+          <circle class="fill" cx="33.6" cy="14.2" r="1.7"/>
+        </svg>
+      </a>
+
+      <!-- Hand-drawn email icon -->
+      <a href="mailto:maxine.hong@uwaterloo.ca" aria-label="Email maxine.hong@uwaterloo.ca">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M7.5 7.6 C17 7 31 7.3 40.6 7.7 C41.2 17 40.7 30 40.9 40.7 C31 41.1 17 40.5 7.2 40.8 C7.4 30 6.9 17 7.5 7.6"/>
+          <path d="M7.8 8.3 C13 13.5 19 19.8 23.8 24.6 C29 19.6 35 13.4 40.4 8.1"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== About me ===== -->
+  <section class="section about" id="about">
+    <div class="about-text">
+      <h2 class="section-title">about me</h2>
+      <p>i am a third year science and business student at the university of waterloo with an accounting and finance specialization</p>
+      <p>i love to travel, snowboard, figure skate, rock climb and golf</p>
+    </div>
+
+    <!-- Vertical hand-drawn doodle: snowboarding → figure skating → rock climbing → golf -->
+    <svg class="doodle" viewBox="0 0 200 600" role="img" aria-label="Doodle flowing down the page: a snowboarder slides into a figure skater, who glides to a rock climber rappelling down, ending with a golfer putting into a hole">
+      <defs>
+        <!-- wobble filter so every line looks hand-drawn -->
+        <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3"/>
+        </filter>
+        <!-- crayon grain for the colour -->
+        <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="mask"/>
+          <feComposite in="SourceGraphic" in2="mask" operator="in" result="grainy"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="noise"/>
+          <feDisplacementMap in="grainy" in2="noise" scale="3.5"/>
+        </filter>
+
+        <!-- terrain, top to bottom -->
+        <path id="snow"  d="M8 25 C60 42 120 88 192 140 L192 168 L8 168 Z"/>
+        <path id="ice"   d="M192 175 C140 200 60 250 8 285 L8 300 L192 300 Z"/>
+        <path id="rock"  d="M8 300 L120 300 C126 330 112 360 121 390 C127 415 115 435 121 455 L8 455 Z"/>
+        <path id="grass" d="M0 462 C60 470 130 530 200 560 L200 600 L0 600 Z"/>
+
+        <circle id="sun" cx="172" cy="24" r="12"/>
+        <path id="beanie" d="M84.5 27.5 Q90 19 95.5 27.5 Z"/>
+        <path id="skirt"  d="M108 190 L100 202 L120 200 Z"/>
+        <path id="helmet" d="M143.5 344.5 Q149 336 154.5 344.5 Z"/>
+        <path id="flag"   d="M170 505 L188 511 L170 517 Z"/>
+      </defs>
+
+      <!-- ===== colour layer (slightly off the lines, like colouring in) ===== -->
+      <g filter="url(#crayon)" transform="translate(2 1.5)" opacity="0.9">
+        <use href="#sun" fill="#ffd166"/>
+        <use href="#snow" fill="#d6e8f7"/>
+        <use href="#ice" fill="#bfeaf5"/>
+        <use href="#rock" fill="#c2ab92"/>
+        <use href="#grass" fill="#8cc97a"/>
+        <use href="#beanie" fill="#ffd166"/>
+        <use href="#skirt" fill="#f7a1c4"/>
+        <use href="#helmet" fill="#ef476f"/>
+        <use href="#flag" fill="#ef476f"/>
+
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- snowboarder: orange board, red jacket, blue pants -->
+          <path d="M78 57 L108 77" stroke="#f78c2b" stroke-width="6"/>
+          <path d="M92 38 L93 49 M91 41 L78 35 M91 41 L105 38" stroke="#e4572e" stroke-width="6"/>
+          <path d="M84 61 L93 50 L100 71" stroke="#3a6ea5" stroke-width="4.5"/>
+          <!-- skater: pink top -->
+          <path d="M111 196 L106 181" stroke="#f7a1c4" stroke-width="5.5"/>
+          <!-- climber: teal shirt, purple pants -->
+          <path d="M140 371 L147 354" stroke="#1fa39a" stroke-width="6"/>
+          <path d="M123 392 L140 372 L122 382" stroke="#7b5ea7" stroke-width="4.5"/>
+          <!-- golfer: yellow polo, navy pants -->
+          <path d="M30 447 L31 431" stroke="#f4c430" stroke-width="7"/>
+          <path d="M24 467 L30 447 L37 468" stroke="#2b3a67" stroke-width="4.5"/>
+        </g>
+
+        <!-- climbing holds -->
+        <circle cx="105" cy="320" r="4" fill="#ef476f"/>
+        <circle cx="112" cy="350" r="4" fill="#ffd166"/>
+        <circle cx="90"  cy="365" r="3.5" fill="#4ea8de"/>
+        <circle cx="100" cy="395" r="4" fill="#06d6a0"/>
+        <circle cx="113" cy="430" r="4" fill="#9b5de5"/>
+        <circle cx="70"  cy="420" r="3.5" fill="#ffd166"/>
+      </g>
+
+      <!-- ===== ink layer ===== -->
+      <g filter="url(#rough)" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+        <!-- sun + snowflakes -->
+        <use href="#sun"/>
+        <path d="M172 5 l0 -4 M187 11 l4 -4 M191 24 l5 0 M157 11 l-4 -4" stroke="#f78c2b"/>
+        <g stroke="#4ea8de" stroke-width="1.3">
+          <path d="M126 30 l7 0 M129.5 26.5 l0 7 M127 28 l5 5 M132 28 l-5 5"/>
+          <path d="M150 62 l7 0 M153.5 58.5 l0 7 M151 60 l5 5 M156 60 l-5 5"/>
+          <path d="M40 90 l7 0 M43.5 86.5 l0 7 M41 88 l5 5 M46 88 l-5 5"/>
+        </g>
+
+        <!-- ① SNOWBOARDING -->
+        <use href="#snow"/>
+        <path d="M78 57 L108 77" stroke-width="2.2"/>
+        <path d="M84 61 L93 50 L100 71"/>
+        <path d="M93 50 L91 36"/>
+        <circle cx="90" cy="29" r="5.5"/>
+        <use href="#beanie"/>
+        <path d="M91 41 L78 35 M91 41 L105 38"/>
+        <path d="M74 52 l-6 -3 M73 58 l-7 0 M75 63 l-6 3" stroke="#4ea8de" stroke-width="1.3"/>
+        <!-- board track carries on down the slope and onto the ice -->
+        <path d="M110 80 C140 100 172 122 186 145 C192 157 189 168 182 180" stroke="#4ea8de" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+        <!-- ② FIGURE SKATING -->
+        <use href="#ice"/>
+        <path d="M182 182 C170 176 160 196 170 196 C178 196 168 180 156 196 C150 204 140 208 128 212" stroke="#4ea8de" stroke-width="1.2"/>
+        <path d="M117 215 L104 223" stroke-width="2.2"/>
+        <path d="M110 219 L112 198 L132 190"/>
+        <path d="M131 186 L135 193" stroke-width="2"/>
+        <path d="M112 198 L106 180"/>
+        <use href="#skirt"/>
+        <circle cx="104" cy="173" r="5"/>
+        <circle cx="99" cy="169" r="2.2" fill="#1a1a1a"/>
+        <path d="M107 184 L92 178 M107 184 L122 176"/>
+        <!-- skate track carries on to the cliff edge -->
+        <path d="M100 224 C70 242 40 262 22 284 C16 294 40 300 70 300 C95 300 108 300 116 303" stroke="#4ea8de" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+        <!-- ③ ROCK CLIMBING (rappelling down) -->
+        <use href="#rock"/>
+        <path d="M40 320 l10 14 l-4 10 M70 360 l-8 16 M30 400 l12 8 l2 14" stroke-width="1.2"/>
+        <g stroke-width="1.2">
+          <circle cx="105" cy="320" r="4"/><circle cx="112" cy="350" r="4"/><circle cx="90" cy="365" r="3.5"/>
+          <circle cx="100" cy="395" r="4"/><circle cx="113" cy="430" r="4"/><circle cx="70" cy="420" r="3.5"/>
+        </g>
+        <circle cx="116" cy="303" r="2" fill="#1a1a1a"/>
+        <path d="M116 303 C122 320 128 334 131 342 C134 352 137 362 140 372" stroke="#f78c2b" stroke-width="1.6"/>
+        <path d="M140 372 C150 400 142 430 148 452" stroke="#f78c2b" stroke-width="1.4" stroke-dasharray="3 4"/>
+        <path d="M123 392 L140 372 L122 382"/>
+        <path d="M140 372 L147 353"/>
+        <circle cx="149" cy="346" r="5.5"/>
+        <use href="#helmet"/>
+        <path d="M146 358 L131 342 M146 360 L150 375"/>
+
+        <!-- ④ GOLF -->
+        <use href="#grass"/>
+        <path d="M24 467 L30 447 L37 468"/>
+        <path d="M30 447 L31 429"/>
+        <circle cx="32" cy="422" r="5.5"/>
+        <path d="M27 419 l11 -1"/>
+        <path d="M31 434 L45 424 M31 436 L45 424"/>
+        <path d="M45 424 L58 405 l4 1" stroke-width="2"/>
+        <!-- ball bouncing down the hill into the hole -->
+        <path d="M42 463 Q66 440 86 494 Q104 482 117 513 Q133 506 146 531 Q155 528 160 540" stroke-width="1.2" stroke-dasharray="2 4"/>
+        <circle cx="162" cy="541" r="3.2" fill="#ffffff"/>
+        <path d="M170 545 L170 505"/>
+        <use href="#flag"/>
+        <ellipse cx="170" cy="546" rx="6" ry="2" fill="#1a1a1a"/>
+      </g>
+    </svg>
+  </section>
+
+  <!-- ===== Projects ===== -->
+  <section class="section projects-section" id="projects">
+    <h2 class="section-title">projects</h2>
+    <ul class="projects">
+      <li>
+        <h3>Project one</h3>
+        <p>A short sentence about what this project is and what you did.</p>
+      </li>
+      <li>
+        <h3>Project two</h3>
+        <p>A short sentence about what this project is and what you did.</p>
+      </li>
+      <li>
+        <h3>Project three</h3>
+        <p>A short sentence about what this project is and what you did.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===== Album ===== -->
+  <section class="section" id="album">
+    <h2 class="section-title">album</h2>
+    <!--
+      To add a photo: put the image in the "album" folder, then add a line like:
+        <figure class="photo"><img src="album/your-photo.jpg" alt="what's in the photo" loading="lazy"><figcaption>optional caption</figcaption></figure>
+    -->
+    <div class="album-grid">
+      <!-- The text in <figcaption> is what shows when you hover over a photo -->
+      <figure class="photo"><img src="album/coast-cliffs.jpg" alt="Rocky cliffs and waves along the coast, with an orange film light leak" loading="lazy"><figcaption><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0.8 C4.9 0.8 2.6 3.1 2.6 6.1 C2.6 9.8 8 15.4 8 15.4 C8 15.4 13.4 9.8 13.4 6.1 C13.4 3.1 11.1 0.8 8 0.8 Z M8 3.9 A2.2 2.2 0 1 0 8 8.3 A2.2 2.2 0 1 0 8 3.9 Z"/></svg>cascais, portugal</figcaption></figure>
+      <figure class="photo"><img src="album/lisbon-street.jpg" alt="Curving street with tram tracks between yellow and white buildings in Lisbon" loading="lazy"><figcaption><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0.8 C4.9 0.8 2.6 3.1 2.6 6.1 C2.6 9.8 8 15.4 8 15.4 C8 15.4 13.4 9.8 13.4 6.1 C13.4 3.1 11.1 0.8 8 0.8 Z M8 3.9 A2.2 2.2 0 1 0 8 8.3 A2.2 2.2 0 1 0 8 3.9 Z"/></svg>lisbon, portugal</figcaption></figure>
+      <figure class="photo"><img src="album/hiking-trail.jpg" alt="Two hikers with backpacks walking a gravel trail through tall evergreens" loading="lazy"><figcaption><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0.8 C4.9 0.8 2.6 3.1 2.6 6.1 C2.6 9.8 8 15.4 8 15.4 C8 15.4 13.4 9.8 13.4 6.1 C13.4 3.1 11.1 0.8 8 0.8 Z M8 3.9 A2.2 2.2 0 1 0 8 8.3 A2.2 2.2 0 1 0 8 3.9 Z"/></svg>cypress provincial park</figcaption></figure>
+      <figure class="photo"><img src="album/friends-night-out.jpg" alt="Group of friends smiling and posing together at night outside a barber shop" loading="lazy"><figcaption><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0.8 C4.9 0.8 2.6 3.1 2.6 6.1 C2.6 9.8 8 15.4 8 15.4 C8 15.4 13.4 9.8 13.4 6.1 C13.4 3.1 11.1 0.8 8 0.8 Z M8 3.9 A2.2 2.2 0 1 0 8 8.3 A2.2 2.2 0 1 0 8 3.9 Z"/></svg>downtown vancouver</figcaption></figure>
+      <figure class="photo"><img src="album/forest.jpg" alt="Two friends looking up at a huge tree trunk in the forest" loading="lazy"><figcaption><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0.8 C4.9 0.8 2.6 3.1 2.6 6.1 C2.6 9.8 8 15.4 8 15.4 C8 15.4 13.4 9.8 13.4 6.1 C13.4 3.1 11.1 0.8 8 0.8 Z M8 3.9 A2.2 2.2 0 1 0 8 8.3 A2.2 2.2 0 1 0 8 3.9 Z"/></svg>stawamus chief provincial park</figcaption></figure>
+      <figure class="photo"><img src="album/house-party.jpg" alt="Friend DJing at a house party while others watch and laugh" loading="lazy"><figcaption>housewarming</figcaption></figure>
+    </div>
+  </section>
+
+  <script>
+    // Underline the tab for whichever section is currently on screen
+    const tabs = document.querySelectorAll('.tabs a');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        tabs.forEach((tab) => {
+          tab.classList.toggle('active', tab.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('header.hero, section.section').forEach((el) => observer.observe(el));
+
+    // Hand-drawn black outline around each album photo
+    document.querySelectorAll('.photo').forEach((photo, i) => {
+      const flips = ['', 'scale(-1, 1)', 'scale(1, -1)', 'scale(-1, -1)'];  // so no two look identical
+      photo.insertAdjacentHTML('beforeend', `
+        <svg class="drawn-border" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="transform:${flips[i % 4]}">
+          <path d="M1 1.5 C30 0.6 70 1.8 99 0.8 C99.6 30 98.8 70 99.3 99 C70 99.6 30 98.7 0.9 99.4 C0.4 70 1.4 30 0.6 2.4"/>
+          <path class="second-pass" d="M0.4 0.9 C35 1.6 65 0.4 99.6 1.6 C98.7 35 99.8 65 98.8 99.6 C65 98.9 35 99.9 1.6 98.8 C0.9 65 0.2 35 1.3 0.3"/>
+        </svg>`);
+    });
+
+    // Short trail of tiny sage-green stars following the cursor
+    (() => {
+      const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!hasMouse || reduceMotion) return;
+
+      const COUNT = 10;         // how many stars in the trail
+      const FOLLOW = 0.3;       // how tightly each star follows the one ahead (0–1)
+      const starSvg = '<svg viewBox="0 0 10 10"><path d="M5 0 Q5.4 4.6 10 5 Q5.4 5.4 5 10 Q4.6 5.4 0 5 Q4.6 4.6 5 0Z"/></svg>';
+
+      const mouse = { x: -100, y: -100 };
+      const stars = [];
+      for (let i = 0; i < COUNT; i++) {
+        const el = document.createElement('span');
+        el.className = 'trail-star';
+        el.innerHTML = starSvg;
+        const size = 11 - i * 0.6;   // 11px down to about 5.5px
+        el.style.width = el.style.height = size + 'px';
+        document.body.appendChild(el);
+        stars.push({ el, x: -100, y: -100, size, fade: 1 - i / (COUNT + 3) });
+      }
+
+      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      document.addEventListener('mouseleave', () => { mouse.x = mouse.y = -100; });
+
+      (function animate() {
+        let leadX = mouse.x, leadY = mouse.y;
+        stars.forEach((s) => {
+          s.x += (leadX - s.x) * FOLLOW;
+          s.y += (leadY - s.y) * FOLLOW;
+          // only visible while the cursor is moving away from it
+          const dist = Math.hypot(mouse.x - s.x, mouse.y - s.y);
+          s.el.style.opacity = Math.min(1, dist / 15) * s.fade;
+          s.el.style.transform = `translate(${s.x - s.size / 2}px, ${s.y - s.size / 2}px)`;
+          leadX = s.x; leadY = s.y;
+        });
+        requestAnimationFrame(animate);
+      })();
+    })();
+  </script>
+</body>
+</html>
