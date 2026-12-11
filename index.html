@@ -18,29 +18,9 @@
   <main>
     <!-- ===== Home screen ===== -->
     <section class="hero" id="top">
-      <!-- Watercolour koi swimming around the home screen (decorative only; drawn by the script below) -->
+      <!-- Koi swimming around the home screen: Maxine's own drawings, bent and moved by the script below (decorative only) -->
       <div class="koi-pond" aria-hidden="true">
-        <svg class="koi-water">
-          <defs>
-            <!-- watercolour: wobbly bleeding edges, darker pigment pooled at the rim,
-                 an uneven blotchy wash and a little paper grain -->
-            <filter id="koi-wc" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="noise"/>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" result="wobbly"/>
-              <feGaussianBlur in="wobbly" stdDeviation="0.45" result="soft"/>
-              <feGaussianBlur in="soft" stdDeviation="1.8" result="inner"/>
-              <feComposite in="soft" in2="inner" operator="out" result="rim"/>
-              <feColorMatrix in="rim" type="matrix" values="0.82 0 0 0 0  0 0.78 0 0 0  0 0 0.82 0 0  0 0 0 0.7 0" result="rimDark"/>
-              <feMerge result="painted"><feMergeNode in="soft"/><feMergeNode in="rimDark"/></feMerge>
-              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="blotch"/>
-              <feColorMatrix in="blotch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0.68" result="blotchMask"/>
-              <feComposite in="painted" in2="blotchMask" operator="in" result="washed"/>
-              <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="9" result="grain"/>
-              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.25 1.08" result="grainMask"/>
-              <feComposite in="washed" in2="grainMask" operator="in"/>
-            </filter>
-          </defs>
-        </svg>
+        <canvas class="koi-canvas"></canvas>
       </div>
 
       <nav class="toggles">
@@ -322,101 +302,50 @@
       });
     })();
 
-    // ---------- Koi swimming around the home screen ----------
-    // Each fish has a flexible spine: the head steers, the body follows and bends,
-    // a swimming wave runs down to the tail, and the fins flutter.
+    // ---------- Koi swimming around the home screen (Maxine's own drawings) ----------
+    // Each fish follows a flexible spine: the head steers, the body follows and bends, and a
+    // gentle swimming wave runs down to the tail. The drawing is stretched along that spine.
     (() => {
       const pond = document.querySelector('.koi-pond');
-      const water = pond.querySelector('.koi-water');
-      const NS = 'http://www.w3.org/2000/svg';
+      const canvas = pond.querySelector('.koi-canvas');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const N = 10;                                                    // spine points
-      const WIDTH = [0.5, 0.82, 0.97, 1, 0.93, 0.79, 0.61, 0.43, 0.28, 0.17];   // body shape, head → tail
-
-      // palette sampled from the reference painting
-      const CREAM = '#f6f0e4', RED = '#d4502c', ORANGE = '#e2793a', AMBER = '#eda05e', RUST = '#b5502e', SLATE = '#55534f';
-      const FIN = '#efd2c0';
-      // patch: [spot along spine, sideways (-1..1), length, width (both × fish size), colour, opacity]
-      // patches are built from several overlapping dabs, like the mottled paint in the picture
-      const PATTERNS = {
-        // red-orange mosaic over the head and back (top fish in the picture)
-        mosaic: { base: CREAM, fin: FIN, patches: [
-          [0.5, 0, 0.07, 0.06, RED, 0.85], [1.0, 0.35, 0.05, 0.04, ORANGE, 0.8], [1.8, -0.2, 0.07, 0.05, RUST, 0.7],
-          [2.4, 0.3, 0.06, 0.05, ORANGE, 0.8], [3.2, -0.1, 0.08, 0.06, RED, 0.75], [4.1, 0.25, 0.05, 0.04, AMBER, 0.75],
-          [5.0, -0.3, 0.05, 0.035, ORANGE, 0.7], [6.0, 0.1, 0.04, 0.03, RUST, 0.6], [2.9, -0.6, 0.025, 0.02, SLATE, 0.45]] },
-        // red head, orange saddle and slate-blue blotches toward the tail (bottom fish)
-        slate: { base: CREAM, fin: FIN, patches: [
-          [0.6, 0.1, 0.07, 0.06, RED, 0.9], [1.1, -0.3, 0.04, 0.035, ORANGE, 0.8], [2.6, 0.2, 0.06, 0.05, ORANGE, 0.8],
-          [3.4, -0.25, 0.05, 0.04, SLATE, 0.75], [4.3, 0.2, 0.06, 0.04, SLATE, 0.8], [4.9, -0.2, 0.04, 0.035, RUST, 0.7],
-          [5.7, 0.15, 0.05, 0.035, SLATE, 0.7], [6.6, -0.1, 0.035, 0.025, ORANGE, 0.65]] },
-        // mostly cream with a soft red-orange cap
-        cap: { base: CREAM, fin: FIN, patches: [
-          [0.7, 0, 0.06, 0.055, RED, 0.85], [1.2, 0.3, 0.03, 0.025, ORANGE, 0.7], [4.4, -0.3, 0.035, 0.025, AMBER, 0.55]] },
-        // warm amber body with darker rust along the back
-        amber: { base: '#f6d2a8', fin: '#f3b98f', patches: [
-          [0.6, 0, 0.07, 0.06, ORANGE, 0.8], [2.2, 0, 0.12, 0.05, AMBER, 0.8], [3.6, 0.1, 0.1, 0.04, RUST, 0.55],
-          [5.2, -0.1, 0.07, 0.035, ORANGE, 0.7], [3.0, -0.55, 0.025, 0.02, SLATE, 0.45]] },
+      // headX: where the head sits across each drawing (0 = left edge, 1 = right edge)
+      const DRAWINGS = {
+        orange: { src: 'koi/orange.png', headX: 0.32 },
+        purple: { src: 'koi/purple.png', headX: 0.47 },
+        green:  { src: 'koi/green.png',  headX: 0.49 },
       };
-
+      // [drawing, length in px]
       const SCHOOL = [
-        ['mosaic', 360], ['slate', 335], ['amber', 265], ['mosaic', 285],
-        ['cap', 225], ['slate', 215], ['cap', 190], ['amber', 240],
+        ['orange', 300], ['purple', 290], ['green', 300],
+        ['green', 250], ['orange', 240], ['purple', 235],
+        ['purple', 205], ['green', 200], ['orange', 195],
       ];
+      // every fish has its own home area, laid out evenly over the screen (3 rows of 3,
+      // staggered), and wanders around inside it, so there's never a big empty patch
+      const HOMES = [[0.14, 0.18], [0.49, 0.15], [0.84, 0.19],
+                     [0.27, 0.5],  [0.6, 0.52],  [0.9, 0.48],
+                     [0.12, 0.84], [0.45, 0.85], [0.78, 0.83]];
 
-      const el = (tag, attrs, parent) => {
-        const node = document.createElementNS(NS, tag);
-        for (const k in attrs) node.setAttribute(k, attrs[k]);
-        if (parent) parent.appendChild(node);
-        return node;
-      };
+      const N = 12;                 // spine points, head → tail tip
+      const ROWS = 48;              // how finely each drawing is bent
+      const OPACITY = 0.92;
       const angleDiff = (a, b) => ((a - b + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-      const f1 = (n) => n.toFixed(1);
 
-      let W = pond.clientWidth, H = pond.clientHeight;
+      let W = pond.clientWidth, H = pond.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
 
+      const order = HOMES.map((_, i) => i).sort(() => Math.random() - 0.5);   // mix up who lives where
       const fish = SCHOOL.map(([kind, S], k) => {
-        const pat = PATTERNS[kind];
-        const g = el('g', { class: 'koi' }, water);
-        const paint = el('g', { filter: 'url(#koi-wc)' }, g);
-        const finStyle = { fill: pat.fin, 'fill-opacity': 0.5 };
-        const tail = el('g', {}, paint);
-        const tailFin = el('path', finStyle, tail);
-        const tailRays = el('path', { fill: 'none', stroke: '#b9ad9c', 'stroke-width': 0.7, opacity: 0.55 }, tail);
-        const fins = [0, 1, 2, 3].map(() => el('path', finStyle, paint));
-        const body = el('path', { fill: pat.base, stroke: '#e6cdb5', 'stroke-width': 0.6, 'stroke-opacity': 0.6 }, paint);
-        const clip = el('clipPath', { id: `koi-clip-${k}` }, paint);
-        const clipBody = el('path', {}, clip);
-        const spots = el('g', { 'clip-path': `url(#koi-clip-${k})` }, paint);
-        const patches = pat.patches.map(([, , rx, ry, fill, op]) =>
-          el('ellipse', { rx: rx * S, ry: ry * S, fill, opacity: op }, spots));
-        const eyes = [0, 1].map(() => el('circle', { r: S * 0.011, fill: '#3a3a3a', opacity: 0.7 }, paint));
-
-        const col = k % 4, row = Math.floor(k / 4);                        // start spread across a 4×2 grid
-        const x = W * (0.14 + col * 0.24 + (Math.random() - 0.5) * 0.08), y = H * (0.28 + row * 0.44 + (Math.random() - 0.5) * 0.1);
-        const h = Math.random() * Math.PI * 2;
-        const L = S * 0.07;
-        const spine = Array.from({ length: N }, (_, i) => ({ x: x - Math.cos(h) * L * i, y: y - Math.sin(h) * L * i }));
-        return { S, L, pat, g, tail, tailFin, tailRays, fins, body, clipBody, patches, eyes, spine,
-                 x, y, h, tx: x, ty: y, retarget: 0, turn: 0, wander: 0, speed: 14, targetSpeed: 14, timer: 0, phase: Math.random() * 6 };
-      });
-
-      // --- steering: wander, stay on screen, don't bump into each other ---
-      // every fish has its own home area, laid out evenly over the whole screen (rows of 3, 2, 3,
-      // staggered), and wanders around inside it, so there's never a big empty patch anywhere
-      const HOMES = [[0.15, 0.18], [0.5, 0.17], [0.85, 0.18],
-                     [0.32, 0.5], [0.68, 0.5],
-                     [0.15, 0.82], [0.5, 0.83], [0.85, 0.82]];
-      const order = HOMES.map((_, i) => i).sort(() => Math.random() - 0.5);   // mix up which fish goes where
-      fish.forEach((f, k) => {
-        f.home = HOMES[order[k]];
-        f.x = W * f.home[0]; f.y = H * f.home[1];
-        f.spine.forEach((p, i) => { p.x = f.x - Math.cos(f.h) * f.L * i; p.y = f.y - Math.sin(f.h) * f.L * i; });
-        f.tx = f.x; f.ty = f.y;
-      });
+        const home = HOMES[order[k]];
+        const x = W * home[0], y = H * home[1], h = Math.random() * Math.PI * 2, L = S / (N - 1);
+        return { kind, S, L, home, x, y, h, tx: x, ty: y, retarget: 0, turn: 0, wander: 0,
+                 speed: 14, targetSpeed: 14, timer: 0, phase: Math.random() * 6,
+                 spine: Array.from({ length: N }, (_, i) => ({ x: x - Math.cos(h) * L * i, y: y - Math.sin(h) * L * i })) };
+      }).sort((a, b) => a.S - b.S);                        // little ones underneath
 
       function pickTarget(f) {
-        const rx = W * 0.1, ry = H * 0.13;               // how far from home it roams
+        const rx = W * 0.09, ry = H * 0.11;               // how far from home it roams
         const ang = Math.random() * Math.PI * 2, r = 0.4 + Math.random() * 0.6;
         f.tx = W * f.home[0] + Math.cos(ang) * rx * r;
         f.ty = H * f.home[1] + Math.sin(ang) * ry * r;
@@ -432,21 +361,21 @@
           f.wander = (Math.random() - 0.5) * 0.3;
         }
         f.retarget -= dt;
-        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.25) pickTarget(f);
+        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.2) pickTarget(f);
 
-        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 1.0 + f.wander;
-        const m = Math.min(W, H) * 0.08;
+        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) + f.wander;
+        const m = Math.min(W, H) * 0.06;
         if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
           steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
         }
         for (const o of fish) {
           if (o === f) continue;
-          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.42;
+          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.38;
           if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 1.2 * (1 - d / near);
         }
         // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
         const maxTurn = Math.min(0.6, f.speed / (f.S * 0.16));
-        f.turn += (steer - f.turn) * Math.min(1, dt * 1.0);
+        f.turn += (steer - f.turn) * Math.min(1, dt);
         f.turn = Math.max(-maxTurn, Math.min(maxTurn, f.turn));
         f.h += f.turn * dt;
         f.speed += (f.targetSpeed - f.speed) * Math.min(1, dt * 0.4);
@@ -456,9 +385,9 @@
 
         // the body follows the head one link at a time, but each joint can only bend
         // a little, so the fish curves gently instead of folding in half
-        const sp = f.spine, MAX_BEND = 0.2;
+        const sp = f.spine, MAX_BEND = 0.16;
         sp[0].x = f.x; sp[0].y = f.y;
-        let prev = f.h + Math.PI;                         // direction from head toward tail
+        let prev = f.h + Math.PI;
         for (let i = 1; i < N; i++) {
           let a = Math.atan2(sp[i].y - sp[i - 1].y, sp[i].x - sp[i - 1].x);
           a = prev + Math.max(-MAX_BEND, Math.min(MAX_BEND, angleDiff(a, prev)));
@@ -468,109 +397,138 @@
         }
       }
 
-      // --- drawing, in the fish's own frame so the paint texture travels with it ---
-      function tangents(q) {
-        return q.map((_, i) => {
-          const a = q[Math.max(0, i - 1)], b = q[Math.min(N - 1, i + 1)];
-          const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
-          return { x: dx / d, y: dy / d };                // points toward the head
+      // the spine plus the swimming wave, then a point + "toward the tail" direction anywhere along it
+      function bentSpine(f) {
+        const sp = f.spine, amp = f.S * Math.min(0.03, 0.014 + f.speed * 0.0005);
+        return sp.map((p, i) => {
+          const a = sp[Math.max(0, i - 1)], b = sp[Math.min(N - 1, i + 1)];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+          const off = amp * Math.pow(i / (N - 1), 1.5) * Math.sin(f.phase - i * 0.5);
+          return { x: p.x - dy / d * off, y: p.y + dx / d * off };
         });
       }
-      function smoothClosed(P) {                          // Catmull-Rom → cubic Béziers
-        let d = `M${f1(P[0].x)} ${f1(P[0].y)}`;
-        for (let i = 0; i < P.length; i++) {
-          const p0 = P[(i - 1 + P.length) % P.length], p1 = P[i], p2 = P[(i + 1) % P.length], p3 = P[(i + 2) % P.length];
-          d += `C${f1(p1.x + (p2.x - p0.x) / 6)} ${f1(p1.y + (p2.y - p0.y) / 6)} ${f1(p2.x - (p3.x - p1.x) / 6)} ${f1(p2.y - (p3.y - p1.y) / 6)} ${f1(p2.x)} ${f1(p2.y)}`;
-        }
-        return d + 'Z';
-      }
-      const petal = (len, wid) =>
-        `M0 0C${f1(len * 0.3)} ${f1(-wid)} ${f1(len * 0.9)} ${f1(-wid * 0.8)} ${f1(len)} 0C${f1(len * 0.9)} ${f1(wid * 0.6)} ${f1(len * 0.3)} ${f1(wid * 0.6)} 0 0Z`;
-      const placeAt = (node, p, ang) => node.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(ang * 180 / Math.PI)})`);
-
-      function draw(f) {
-        const { S, spine } = f;
-        const c = Math.cos(f.h), s = Math.sin(f.h);
-        f.g.setAttribute('transform', `translate(${f1(f.x)} ${f1(f.y)}) rotate(${f1(f.h * 180 / Math.PI)})`);
-
-        // spine in local coordinates, plus the swimming wave
-        let q = spine.map((p) => {
-          const dx = p.x - f.x, dy = p.y - f.y;
-          return { x: dx * c + dy * s, y: -dx * s + dy * c };
-        });
-        const amp = S * Math.min(0.035, 0.018 + f.speed * 0.0005);
-        let t = tangents(q);
-        q = q.map((p, i) => {
-          const off = amp * Math.pow(i / (N - 1), 1.5) * Math.sin(f.phase - i * 0.6);
-          return { x: p.x - t[i].y * off, y: p.y + t[i].x * off };
-        });
-        t = tangents(q);
-        const n = t.map((v) => ({ x: -v.y, y: v.x }));
-        const hw = S * 0.105, w = WIDTH.map((k) => k * hw);
-
-        // body outline
-        const left = q.map((p, i) => ({ x: p.x + n[i].x * w[i], y: p.y + n[i].y * w[i] }));
-        const right = q.map((p, i) => ({ x: p.x - n[i].x * w[i], y: p.y - n[i].y * w[i] })).reverse();
-        const nose = { x: q[0].x + t[0].x * w[0] * 0.95, y: q[0].y + t[0].y * w[0] * 0.95 };
-        const d = smoothClosed([nose, ...left, ...right]);
-        f.body.setAttribute('d', d);
-        f.clipBody.setAttribute('d', d);
-
-        // patches ride along the spine
-        f.pat.patches.forEach(([at, side], j) => {
-          const i = Math.min(N - 2, Math.floor(at)), u = at - i;
-          const p = { x: q[i].x + (q[i + 1].x - q[i].x) * u, y: q[i].y + (q[i + 1].y - q[i].y) * u };
-          const nn = { x: n[i].x + (n[i + 1].x - n[i].x) * u, y: n[i].y + (n[i + 1].y - n[i].y) * u };
-          const ww = w[i] + (w[i + 1] - w[i]) * u;
-          placeAt(f.patches[j], { x: p.x + nn.x * side * ww, y: p.y + nn.y * side * ww }, Math.atan2(t[i].y, t[i].x));
-        });
-
-        // long, flowing tail that lags a little behind the body's wave
-        const end = q[N - 1], back = Math.atan2(-t[N - 1].y, -t[N - 1].x);
-        const Lt = S * 0.36, curl = Lt * 0.07 * Math.sin(f.phase - N * 0.6 - 1.4), tw = S * 0.02;
-        placeAt(f.tail, end, back + 0.12 * Math.sin(f.phase - N * 0.6 - 0.7));
-        f.tailFin.setAttribute('d',
-          `M0 ${f1(-tw)}C${f1(Lt * 0.35)} ${f1(-tw - Lt * 0.1)} ${f1(Lt * 0.75)} ${f1(-Lt * 0.42 + curl)} ${f1(Lt)} ${f1(-Lt * 0.5 + curl)}` +
-          `C${f1(Lt * 0.85)} ${f1(-Lt * 0.2 + curl)} ${f1(Lt * 0.7)} ${f1(-Lt * 0.05)} ${f1(Lt * 0.62)} ${f1(curl * 0.5)}` +
-          `C${f1(Lt * 0.7)} ${f1(Lt * 0.05)} ${f1(Lt * 0.85)} ${f1(Lt * 0.2 + curl)} ${f1(Lt)} ${f1(Lt * 0.5 + curl)}` +
-          `C${f1(Lt * 0.75)} ${f1(Lt * 0.42 + curl)} ${f1(Lt * 0.35)} ${f1(tw + Lt * 0.1)} 0 ${f1(tw)}Z`);
-        f.tailRays.setAttribute('d',
-          `M0 0Q${f1(Lt * 0.5)} ${f1(-Lt * 0.15)} ${f1(Lt * 0.92)} ${f1(-Lt * 0.44 + curl)}` +
-          `M0 0Q${f1(Lt * 0.4)} ${f1(curl * 0.2)} ${f1(Lt * 0.6)} ${f1(curl * 0.45)}` +
-          `M0 0Q${f1(Lt * 0.5)} ${f1(Lt * 0.15)} ${f1(Lt * 0.92)} ${f1(Lt * 0.44 + curl)}`);
-
-        // pectoral (big, soft) and pelvic (small) fins, fluttering
-        const flutter = 0.12 * Math.sin(f.phase * 0.6);
-        [[2, 1, S * 0.17, 0], [2, -1, S * 0.17, 1], [5, 1, S * 0.09, 2], [5, -1, S * 0.09, 3]].forEach(([i, side, len, j]) => {
-          const base = { x: q[i].x + n[i].x * w[i] * 0.7 * side, y: q[i].y + n[i].y * w[i] * 0.7 * side };
-          const ang = Math.atan2(t[i].y, t[i].x) + side * (Math.PI / 2 + 0.75 + flutter);
-          f.fins[j].setAttribute('d', petal(len, len * 0.38));
-          placeAt(f.fins[j], base, ang);
-        });
-
-        // eyes
-        [1, -1].forEach((side, j) => {
-          f.eyes[j].setAttribute('cx', f1(q[0].x + t[0].x * hw * 0.25 + n[0].x * w[0] * 0.75 * side));
-          f.eyes[j].setAttribute('cy', f1(q[0].y + t[0].y * hw * 0.25 + n[0].y * w[0] * 0.75 * side));
-        });
+      function along(q, v) {                              // v: 0 = head, 1 = tail tip
+        const u = v * (N - 1), i = Math.min(N - 2, Math.floor(u)), s = u - i;
+        const a = q[Math.max(0, i - 1)], b = q[Math.min(N - 1, i + 2)];
+        return { x: q[i].x + (q[i + 1].x - q[i].x) * s, y: q[i].y + (q[i + 1].y - q[i].y) * s,
+                 ang: Math.atan2(b.y - a.y, b.x - a.x) };
       }
 
-      window.addEventListener('resize', () => { W = pond.clientWidth; H = pond.clientHeight; });
+      // --- renderer: WebGL bends each drawing as one smooth mesh (no seams) ---
+      function webglRenderer(images) {
+        const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+        if (!gl) return null;
+        const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER,
+          'attribute vec2 p; attribute vec2 t; uniform vec2 r; varying vec2 v;' +
+          'void main(){ v = t; vec2 c = p / r * 2.0 - 1.0; gl_Position = vec4(c.x, -c.y, 0.0, 1.0); }'));
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
+          'precision mediump float; varying vec2 v; uniform sampler2D s; uniform float a;' +
+          'void main(){ gl_FragColor = texture2D(s, v) * a; }'));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+        gl.useProgram(prog);
+        const textures = {};
+        try {
+          for (const k in images) {
+            const tex = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[k]);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            textures[k] = tex;
+          }
+        } catch (e) { return null; }                      // e.g. opened straight from disk: use the fallback
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        const locP = gl.getAttribLocation(prog, 'p'), locT = gl.getAttribLocation(prog, 't');
+        gl.enableVertexAttribArray(locP); gl.enableVertexAttribArray(locT);
+        gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribPointer(locT, 2, gl.FLOAT, false, 16, 8);
+        const locR = gl.getUniformLocation(prog, 'r'), locA = gl.getUniformLocation(prog, 'a');
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        const verts = new Float32Array((ROWS + 1) * 2 * 4);
 
-      if (reduceMotion) { fish.forEach(draw); return; }   // still fish for reduced-motion users
+        return function render() {
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(locR, W, H);
+          gl.uniform1f(locA, OPACITY);
+          for (const f of fish) {
+            const img = images[f.kind], hx = DRAWINGS[f.kind].headX;
+            const w = img.width * (f.S / img.height), q = bentSpine(f);
+            for (let r = 0; r <= ROWS; r++) {
+              const v = r / ROWS, p = along(q, v);
+              const ax = Math.sin(p.ang), ay = -Math.cos(p.ang);          // across the fish, image left → right
+              const o = r * 8;
+              verts[o]     = p.x - ax * hx * w;       verts[o + 1] = p.y - ay * hx * w;       verts[o + 2] = 0; verts[o + 3] = v;
+              verts[o + 4] = p.x + ax * (1 - hx) * w; verts[o + 5] = p.y + ay * (1 - hx) * w; verts[o + 6] = 1; verts[o + 7] = v;
+            }
+            gl.bindTexture(gl.TEXTURE_2D, textures[f.kind]);
+            gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STREAM_DRAW);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, (ROWS + 1) * 2);
+          }
+        };
+      }
 
-      // only swim while the home screen is on screen
-      let swimming = true;
-      new IntersectionObserver(([entry]) => { swimming = entry.isIntersecting; })
-        .observe(document.querySelector('.hero'));
+      // --- fallback renderer: draws each fish as thin bent slices ---
+      function canvasRenderer(images) {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        return function render() {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = OPACITY;
+          for (const f of fish) {
+            const img = images[f.kind], hx = DRAWINGS[f.kind].headX;
+            const k = f.S / img.height, w = img.width * k, q = bentSpine(f), sh = img.height / ROWS;
+            for (let r = 0; r < ROWS; r++) {
+              const p = along(q, (r + 0.5) / ROWS);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.ang - Math.PI / 2);
+              ctx.drawImage(img, 0, r * sh, img.width, sh, -hx * w, -sh * k / 2 - 0.3, w, sh * k + 0.6);
+            }
+          }
+        };
+      }
 
-      let last = performance.now();
-      (function loop(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        if (swimming) fish.forEach((f) => { step(f, dt); draw(f); });
-        requestAnimationFrame(loop);
-      })(last);
+      function resize() {
+        W = pond.clientWidth; H = pond.clientHeight;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      }
+
+      const load = (src) => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
+      Promise.all(Object.values(DRAWINGS).map((d) => load(d.src))).then((imgs) => {
+        const images = {};
+        Object.keys(DRAWINGS).forEach((k, i) => { images[k] = imgs[i]; });
+        resize();
+        const render = webglRenderer(images) || canvasRenderer(images);
+        if (!render) return;
+        window.addEventListener('resize', () => { resize(); render(); });
+
+        if (reduceMotion) { render(); return; }           // still fish for reduced-motion users
+
+        // only swim while the home screen is on screen
+        let swimming = true;
+        new IntersectionObserver(([entry]) => { swimming = entry.isIntersecting; })
+          .observe(document.querySelector('.hero'));
+
+        let last = performance.now();
+        (function loop(now) {
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          if (swimming) { fish.forEach((f) => step(f, dt)); render(); }
+          requestAnimationFrame(loop);
+        })(last);
+      }).catch(() => {});
     })();
 
     // ---------- Page dots: fill in the dot for whichever page is on screen ----------

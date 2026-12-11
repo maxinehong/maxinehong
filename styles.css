@@ -177,7 +177,7 @@ body.scrolled .name-link:hover {
   padding: calc(var(--gutter) + var(--name-size) * 2.1 + clamp(24px, 5vh, 56px)) var(--gutter) var(--gutter);
 }
 
-/* ---------- Watercolour koi (home screen background) ---------- */
+/* ---------- Koi (Maxine's drawings, home screen background) ---------- */
 
 .koi-pond {
   position: absolute;
@@ -187,15 +187,11 @@ body.scrolled .name-link:hover {
   z-index: 0;
 }
 
-.koi-water {
+.koi-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.koi {
-  opacity: 0.72;               /* soft, so it stays in the background */
 }
 
 /* ---------- Toggles ---------- */
