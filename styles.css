@@ -184,7 +184,7 @@ body.scrolled .name-link:hover {
 }
 
 .koi {
-  opacity: 0.6;                /* soft, so it stays in the background */
+  opacity: 0.72;               /* soft, so it stays in the background */
 }
 
 /* ---------- Toggles ---------- */
