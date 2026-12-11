@@ -16,10 +16,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;     /* tabs glide to their section */
-}
-
 /* ---------- Cursor: three sage-green twinkle stars ---------- */
 /* The click point is the centre of the big star (9 9). */
 
@@ -59,46 +55,40 @@ body {
   overflow: visible;
 }
 
-/* ---------- Tabs (pinned to the top) ---------- */
+/* ---------- Reveal: things inside a section fade up when it opens ---------- */
 
-.tabs {
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s ease var(--delay, 0s),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Name (fixed in the top-left; shrinks once you scroll) ---------- */
+
+html {
+  scroll-behavior: smooth;     /* toggles glide down to their section */
+}
+
+.masthead {
   position: fixed;
   top: 0;
+  left: 0;
   right: 0;
-  z-index: 10;
-  display: flex;
-  gap: 22px;
-  padding: var(--gutter);
-  padding-top: calc(var(--gutter) * 0.75);
+  z-index: 20;
+  padding: var(--gutter) var(--gutter) 14px;
+  pointer-events: none;        /* only the name itself is clickable */
+  transition: background-color 0.4s ease;
 }
 
-.tabs a {
-  font-family: var(--hand);
-  font-size: 20px;
-  color: var(--ink);
-  text-decoration: none;
-  padding: 2px 6px;
-  background: var(--bg);
-  border-radius: 4px;
-}
-
-.tabs a:hover {
-  opacity: 0.6;
-}
-
-.tabs a.active {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1.5px;
-}
-
-/* ---------- Front page ---------- */
-
-.hero {
-  min-height: 100vh;
-  padding: var(--gutter);
-  display: flex;
-  flex-direction: column;
+body.scrolled .masthead {
+  background-color: var(--bg); /* so content slides under the small name cleanly */
 }
 
 .name {
@@ -107,31 +97,83 @@ body {
   font-weight: 400;
   line-height: 1.05;
   text-align: left;
+  transition: font-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);   /* the shrink / grow */
+}
+
+.name-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-block;
+  pointer-events: auto;
+}
+
+body.scrolled .name {
+  font-size: clamp(26px, 2.6vw, 36px);
+}
+
+body.scrolled .name-link:hover {
+  opacity: 0.6;
+}
+
+/* ---------- Home screen ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  /* leave room for the big name above the toggles */
+  padding: calc(var(--gutter) + var(--name-size) * 2.1 + clamp(24px, 5vh, 56px)) var(--gutter) var(--gutter);
+}
+
+/* ---------- Toggles ---------- */
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+}
+
+.toggle {
+  align-self: flex-start;      /* only as wide as the word, so it grows from its own edge */
+  padding: 8px 0;
+  font-family: var(--hand);
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);   /* slight springy pop */
+}
+
+.toggle:hover {
+  transform: scale(1.12);      /* expand slightly on hover */
+}
+
+.toggle:focus-visible,
+.name-link:focus-visible {
+  outline: 2px solid #9caf88;
+  outline-offset: 4px;
 }
 
 /* ---------- Sections ---------- */
 
-.section {
+.panel {
   min-height: 100vh;
-  padding: calc(var(--gutter) + 56px) var(--gutter) var(--gutter);
-  border-top: 1px solid var(--line);
+  padding: calc(var(--gutter) + 90px) var(--gutter) var(--gutter);   /* clears the small name */
 }
 
 .section-title {
   font-family: var(--hand);
   font-weight: 400;
-  font-size: clamp(36px, 5vw, 64px);
-  margin-bottom: 28px;
+  font-size: clamp(32px, 4vw, 52px);
+  margin-bottom: 24px;
 }
 
-.section p {
+.panel p {
   font-size: 16px;
   line-height: 1.7;
   color: var(--muted);
   max-width: 520px;
 }
 
-.section p + p {
+.panel p + p {
   margin-top: 14px;
 }
 
@@ -146,28 +188,14 @@ body {
 
 .about-text {
   flex: 1;
+  min-width: 0;
 }
 
 .doodle {
-  height: min(calc(100vh - 2 * var(--gutter) - 56px), 900px);
+  height: min(78vh, 900px);
   aspect-ratio: 200 / 600;
   flex: 0 0 auto;
-}
-
-/* On narrow screens, drawing goes under the text */
-@media (max-width: 720px) {
-  .about {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .about-text {
-    align-self: stretch;
-  }
-
-  .doodle {
-    height: 80vh;
-  }
+  margin-right: 8vw;
 }
 
 /* ---------- Projects ---------- */
@@ -190,11 +218,40 @@ body {
   margin-bottom: 6px;
 }
 
+/* Small hand-drawn icon in front of a project title */
+.project-icon {
+  width: 26px;
+  height: 26px;
+  margin-right: 6px;
+  vertical-align: -6px;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-icon .walls  { fill: #f6e3c4; }
+.project-icon .door   { fill: #c98b5b; }
+.project-icon .window { fill: #bfeaf5; }
+.project-icon .chimney { fill: #e4572e; }
+
+.projects h3 a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.projects h3 a:hover {
+  opacity: 0.6;
+}
+
 /* ---------- Album ---------- */
 
 /* Photos flow into columns and keep their own shape (nothing gets cropped) */
 .album-grid {
-  columns: 3 280px;
+  columns: 3 260px;
   column-gap: 18px;
 }
 
@@ -285,11 +342,12 @@ body {
   }
 }
 
-/* ---------- Social icons (bottom of front page) ---------- */
+/* ---------- Social icons (bottom-right of the home screen) ---------- */
 
 .socials {
-  margin-top: auto;            /* pushes the icons to the bottom */
-  padding-top: 48px;
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--gutter);
   display: flex;
   gap: 14px;
 }
@@ -319,4 +377,22 @@ body {
 .socials svg .fill {
   fill: currentColor;
   stroke: none;
+}
+
+/* ---------- Phones / narrow windows ---------- */
+
+@media (max-width: 720px) {
+  .about {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .about-text {
+    align-self: stretch;
+  }
+
+  .doodle {
+    height: 80vh;
+    margin-right: 0;
+  }
 }
