@@ -272,6 +272,15 @@
       </section>
   </main>
 
+  <!-- ===== Page dots: show which page you're on; click to jump ===== -->
+  <nav class="page-dots" aria-label="Pages">
+    <a href="#top" aria-label="home"></a>
+    <a href="#about" aria-label="about me"></a>
+    <a href="#experience" aria-label="experience"></a>
+    <a href="#projects" aria-label="projects"></a>
+    <a href="#album" aria-label="album"></a>
+  </nav>
+
 
   <script>
     // ---------- Name shrinks into the corner once you scroll off the home screen ----------
@@ -286,6 +295,19 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         history.replaceState(null, '', location.pathname);
       });
+    })();
+
+    // ---------- Page dots: fill in the dot for whichever page is on screen ----------
+    (() => {
+      const dots = document.querySelectorAll('.page-dots a');
+      const pages = document.querySelectorAll('.hero, .panel');
+      const watcher = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          dots.forEach((dot) => dot.classList.toggle('active', dot.getAttribute('href') === '#' + entry.target.id));
+        });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      pages.forEach((page) => watcher.observe(page));
     })();
 
     // ---------- Things in each section fade and rise in as you scroll to them ----------
