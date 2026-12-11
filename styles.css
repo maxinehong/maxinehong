@@ -175,18 +175,16 @@ body.scrolled .name-link:hover {
   z-index: 0;
 }
 
-.koi-defs {
+.koi-water {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;    /* sits into the page like paint on paper */
 }
 
 .koi {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-  opacity: 0.55;               /* soft, so it stays in the background */
-  mix-blend-mode: multiply;    /* sits into the page like paint on paper */
-  will-change: transform;
+  opacity: 0.6;                /* soft, so it stays in the background */
 }
 
 /* ---------- Toggles ---------- */
