@@ -398,42 +398,69 @@
         const L = S * 0.07;
         const spine = Array.from({ length: N }, (_, i) => ({ x: x - Math.cos(h) * L * i, y: y - Math.sin(h) * L * i }));
         return { S, L, pat, g, tail, tailFin, tailRays, fins, body, clipBody, patches, eyes, spine,
-                 x, y, h, turn: 0, wander: 0, speed: 12, targetSpeed: 12, timer: 0, phase: Math.random() * 6 };
+                 x, y, h, tx: x, ty: y, retarget: 0, turn: 0, wander: 0, speed: 14, targetSpeed: 14, timer: 0, phase: Math.random() * 6 };
       });
 
       // --- steering: wander, stay on screen, don't bump into each other ---
+      // pick somewhere to swim to: of a few random spots, the one furthest from every other fish
+      // (and from where they're heading), so the school fills the whole screen, middle included
+      function pickTarget(f) {
+        let best = null, bestScore = -1;
+        for (let c = 0; c < 8; c++) {
+          const tx = W * (0.08 + Math.random() * 0.84), ty = H * (0.1 + Math.random() * 0.8);
+          let score = Infinity;
+          for (const o of fish) {
+            if (o === f) continue;
+            score = Math.min(score, Math.hypot(tx - o.x, ty - o.y), Math.hypot(tx - o.tx, ty - o.ty));
+          }
+          if (score > bestScore) { bestScore = score; best = [tx, ty]; }
+        }
+        [f.tx, f.ty] = best;
+        f.retarget = 12 + Math.random() * 10;
+      }
+
+      // --- steering: glide toward a spot, keep a little space, stay on screen ---
       function step(f, dt) {
         f.timer -= dt;
         if (f.timer <= 0) {
-          f.timer = 2 + Math.random() * 4;
-          f.targetSpeed = Math.random() < 0.1 ? 24 + Math.random() * 10 : 8 + Math.random() * 12;   // the odd gentle burst
-          f.wander = (Math.random() - 0.5) * 0.9;
+          f.timer = 3 + Math.random() * 4;
+          f.targetSpeed = Math.random() < 0.1 ? 24 + Math.random() * 8 : 10 + Math.random() * 10;   // the odd gentle burst
+          f.wander = (Math.random() - 0.5) * 0.3;
         }
-        let steer = f.wander;
-        const m = Math.min(W, H) * 0.12;
+        f.retarget -= dt;
+        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.6) pickTarget(f);
+
+        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 0.6 + f.wander;
+        const m = Math.min(W, H) * 0.08;
         if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
-          steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 1.2;
+          steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
         }
         for (const o of fish) {
           if (o === f) continue;
-          const d = Math.hypot(f.x - o.x, f.y - o.y), near = Math.min(W, H) * 0.32 + (f.S + o.S) * 0.3;
-          if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 2 * (1 - d / near);
+          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.6;
+          if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 1.2 * (1 - d / near);
         }
-        f.turn += (steer - f.turn) * Math.min(1, dt * 0.8);
-        f.turn = Math.max(-0.8, Math.min(0.8, f.turn));
+        // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
+        const maxTurn = Math.min(0.5, f.speed / (f.S * 0.5));
+        f.turn += (steer - f.turn) * Math.min(1, dt * 0.6);
+        f.turn = Math.max(-maxTurn, Math.min(maxTurn, f.turn));
         f.h += f.turn * dt;
         f.speed += (f.targetSpeed - f.speed) * Math.min(1, dt * 0.4);
         f.x += Math.cos(f.h) * f.speed * dt;
         f.y += Math.sin(f.h) * f.speed * dt;
         f.phase += dt * (1.0 + f.speed * 0.03);          // tail beats faster when swimming faster
 
-        // the body follows the head, one link at a time
-        const sp = f.spine;
+        // the body follows the head one link at a time, but each joint can only bend
+        // a little, so the fish curves gently instead of folding in half
+        const sp = f.spine, MAX_BEND = 0.2;
         sp[0].x = f.x; sp[0].y = f.y;
+        let prev = f.h + Math.PI;                         // direction from head toward tail
         for (let i = 1; i < N; i++) {
-          const dx = sp[i].x - sp[i - 1].x, dy = sp[i].y - sp[i - 1].y, d = Math.hypot(dx, dy) || 1;
-          sp[i].x = sp[i - 1].x + dx / d * f.L;
-          sp[i].y = sp[i - 1].y + dy / d * f.L;
+          let a = Math.atan2(sp[i].y - sp[i - 1].y, sp[i].x - sp[i - 1].x);
+          a = prev + Math.max(-MAX_BEND, Math.min(MAX_BEND, angleDiff(a, prev)));
+          sp[i].x = sp[i - 1].x + Math.cos(a) * f.L;
+          sp[i].y = sp[i - 1].y + Math.sin(a) * f.L;
+          prev = a;
         }
       }
 
