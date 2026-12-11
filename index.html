@@ -22,14 +22,22 @@
       <div class="koi-pond" aria-hidden="true">
         <svg class="koi-water">
           <defs>
-            <!-- soft, bleeding watercolour edges + paper grain -->
-            <filter id="koi-wc" x="-30%" y="-40%" width="160%" height="180%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="noise"/>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="wobbly"/>
-              <feGaussianBlur in="wobbly" stdDeviation="0.7" result="soft"/>
-              <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="9" result="grain"/>
-              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.2" result="grainMask"/>
-              <feComposite in="soft" in2="grainMask" operator="in"/>
+            <!-- watercolour: wobbly bleeding edges, darker pigment pooled at the rim,
+                 an uneven blotchy wash and a little paper grain -->
+            <filter id="koi-wc" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" result="wobbly"/>
+              <feGaussianBlur in="wobbly" stdDeviation="1.6" result="soft"/>
+              <feGaussianBlur in="soft" stdDeviation="3" result="inner"/>
+              <feComposite in="soft" in2="inner" operator="out" result="rim"/>
+              <feColorMatrix in="rim" type="matrix" values="0.75 0 0 0 0  0 0.7 0 0 0  0 0 0.75 0 0  0 0 0 0.9 0" result="rimDark"/>
+              <feMerge result="painted"><feMergeNode in="soft"/><feMergeNode in="rimDark"/></feMerge>
+              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="blotch"/>
+              <feColorMatrix in="blotch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0.45" result="blotchMask"/>
+              <feComposite in="painted" in2="blotchMask" operator="in" result="washed"/>
+              <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="9" result="grain"/>
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.35 1.05" result="grainMask"/>
+              <feComposite in="washed" in2="grainMask" operator="in"/>
             </filter>
           </defs>
         </svg>
@@ -363,25 +371,25 @@
         const pat = PATTERNS[kind];
         const g = el('g', { class: 'koi' }, water);
         const paint = el('g', { filter: 'url(#koi-wc)' }, g);
-        const finStyle = { fill: pat.fin, 'fill-opacity': 0.45, stroke: pat.fin, 'stroke-opacity': 0.7, 'stroke-width': 0.8 };
+        const finStyle = { fill: pat.fin, 'fill-opacity': 0.38 };
         const tail = el('g', {}, paint);
         const tailFin = el('path', finStyle, tail);
-        const tailRays = el('path', { fill: 'none', stroke: pat.fin, 'stroke-width': 0.9, opacity: 0.6 }, tail);
+        const tailRays = el('path', { fill: 'none', stroke: pat.fin, 'stroke-width': 0.6, opacity: 0.3 }, tail);
         const fins = [0, 1, 2, 3].map(() => el('path', finStyle, paint));
-        const body = el('path', { fill: pat.base, stroke: '#e2a78c', 'stroke-width': 1, 'stroke-opacity': 0.8 }, paint);
+        const body = el('path', { fill: pat.base }, paint);
         const clip = el('clipPath', { id: `koi-clip-${k}` }, paint);
         const clipBody = el('path', {}, clip);
         const spots = el('g', { 'clip-path': `url(#koi-clip-${k})` }, paint);
         const patches = pat.patches.map(([, , rx, ry, fill, op]) =>
           el('ellipse', { rx: rx * S, ry: ry * S, fill, opacity: op }, spots));
-        const eyes = [0, 1].map(() => el('circle', { r: S * 0.011, fill: '#2b2b2b' }, paint));
+        const eyes = [0, 1].map(() => el('circle', { r: S * 0.011, fill: '#3a3a3a', opacity: 0.7 }, paint));
 
         const x = W * (0.15 + Math.random() * 0.7), y = H * (0.15 + Math.random() * 0.7);
         const h = Math.random() * Math.PI * 2;
         const L = S * 0.07;
         const spine = Array.from({ length: N }, (_, i) => ({ x: x - Math.cos(h) * L * i, y: y - Math.sin(h) * L * i }));
         return { S, L, pat, g, tail, tailFin, tailRays, fins, body, clipBody, patches, eyes, spine,
-                 x, y, h, turn: 0, wander: 0, speed: 25, targetSpeed: 25, timer: 0, phase: Math.random() * 6 };
+                 x, y, h, turn: 0, wander: 0, speed: 12, targetSpeed: 12, timer: 0, phase: Math.random() * 6 };
       });
 
       // --- steering: wander, stay on screen, don't bump into each other ---
@@ -389,7 +397,7 @@
         f.timer -= dt;
         if (f.timer <= 0) {
           f.timer = 2 + Math.random() * 4;
-          f.targetSpeed = Math.random() < 0.18 ? 55 + Math.random() * 25 : 15 + Math.random() * 28;   // the odd little burst
+          f.targetSpeed = Math.random() < 0.1 ? 24 + Math.random() * 10 : 8 + Math.random() * 12;   // the odd gentle burst
           f.wander = (Math.random() - 0.5) * 0.9;
         }
         let steer = f.wander;
@@ -402,13 +410,13 @@
           const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.45;
           if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 0.6 * (1 - d / near);
         }
-        f.turn += (steer - f.turn) * Math.min(1, dt * 1.5);
-        f.turn = Math.max(-1.2, Math.min(1.2, f.turn));
+        f.turn += (steer - f.turn) * Math.min(1, dt * 0.8);
+        f.turn = Math.max(-0.6, Math.min(0.6, f.turn));
         f.h += f.turn * dt;
-        f.speed += (f.targetSpeed - f.speed) * Math.min(1, dt * 0.8);
+        f.speed += (f.targetSpeed - f.speed) * Math.min(1, dt * 0.4);
         f.x += Math.cos(f.h) * f.speed * dt;
         f.y += Math.sin(f.h) * f.speed * dt;
-        f.phase += dt * (2.2 + f.speed * 0.06);          // tail beats faster when swimming faster
+        f.phase += dt * (1.0 + f.speed * 0.03);          // tail beats faster when swimming faster
 
         // the body follows the head, one link at a time
         const sp = f.spine;
@@ -450,7 +458,7 @@
           const dx = p.x - f.x, dy = p.y - f.y;
           return { x: dx * c + dy * s, y: -dx * s + dy * c };
         });
-        const amp = S * Math.min(0.065, 0.03 + f.speed * 0.0006);
+        const amp = S * Math.min(0.035, 0.018 + f.speed * 0.0005);
         let t = tangents(q);
         q = q.map((p, i) => {
           const off = amp * Math.pow(i / (N - 1), 1.5) * Math.sin(f.phase - i * 0.6);
@@ -479,8 +487,8 @@
 
         // long, flowing tail that lags a little behind the body's wave
         const end = q[N - 1], back = Math.atan2(-t[N - 1].y, -t[N - 1].x);
-        const Lt = S * 0.36, curl = Lt * 0.14 * Math.sin(f.phase - N * 0.6 - 1.4), tw = S * 0.02;
-        placeAt(f.tail, end, back + 0.3 * Math.sin(f.phase - N * 0.6 - 0.7));
+        const Lt = S * 0.36, curl = Lt * 0.07 * Math.sin(f.phase - N * 0.6 - 1.4), tw = S * 0.02;
+        placeAt(f.tail, end, back + 0.12 * Math.sin(f.phase - N * 0.6 - 0.7));
         f.tailFin.setAttribute('d',
           `M0 ${f1(-tw)}C${f1(Lt * 0.35)} ${f1(-tw - Lt * 0.1)} ${f1(Lt * 0.75)} ${f1(-Lt * 0.42 + curl)} ${f1(Lt)} ${f1(-Lt * 0.5 + curl)}` +
           `C${f1(Lt * 0.85)} ${f1(-Lt * 0.2 + curl)} ${f1(Lt * 0.7)} ${f1(-Lt * 0.05)} ${f1(Lt * 0.62)} ${f1(curl * 0.5)}` +
@@ -492,7 +500,7 @@
           `M0 0Q${f1(Lt * 0.5)} ${f1(Lt * 0.15)} ${f1(Lt * 0.92)} ${f1(Lt * 0.44 + curl)}`);
 
         // pectoral (big, soft) and pelvic (small) fins, fluttering
-        const flutter = 0.25 * Math.sin(f.phase * 0.7);
+        const flutter = 0.12 * Math.sin(f.phase * 0.6);
         [[2, 1, S * 0.17, 0], [2, -1, S * 0.17, 1], [5, 1, S * 0.09, 2], [5, -1, S * 0.09, 3]].forEach(([i, side, len, j]) => {
           const base = { x: q[i].x + n[i].x * w[i] * 0.7 * side, y: q[i].y + n[i].y * w[i] * 0.7 * side };
           const ang = Math.atan2(t[i].y, t[i].x) + side * (Math.PI / 2 + 0.75 + flutter);
