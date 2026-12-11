@@ -198,6 +198,62 @@ body.scrolled .name-link:hover {
   margin-right: 8vw;
 }
 
+/* ---------- Experience ---------- */
+
+.experience {
+  list-style: none;
+  max-width: 720px;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.job:first-child {
+  padding-top: 0;
+}
+
+.job-dates {
+  font-family: var(--hand);
+  font-size: 18px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+
+.job h3 {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.job-org {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.panel .job-place {
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.job ul {
+  margin-top: 10px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .job {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
 /* ---------- Projects ---------- */
 
 .projects {
