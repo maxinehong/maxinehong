@@ -1,13 +1,22 @@
 :root {
-  --bg: #fafaf8;
-  --ink: #111111;
-  --muted: #6b6b66;
-  --line: rgba(17, 17, 17, 0.12);
+  /* Palette from the moodboard: aged silk paper, warm ink, jade leaves, dusty rose, vermilion seal */
+  --bg: #ebe3d1;
+  --ink: #2e2a25;
+  --muted: #7b7062;
+  --line: rgba(46, 42, 37, 0.16);
+  --jade: #4e6b62;
+  --rose: #d39a94;
+  --seal: #b0412d;
+  --paper:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 238, 0.55), rgba(255, 250, 238, 0) 65%),
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(120, 95, 60, 0.12) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #ebe3d1;
   --gutter: clamp(16px, 3vw, 48px);
   /* Controls how much of the front page the name fills — raise or lower to taste */
   --name-size: min(13vw, 21vh);
   --hand: "Nothing You Could Do", cursive;
-  --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --text: "Cormorant Garamond", Georgia, serif;
 }
 
 * {
@@ -20,17 +29,19 @@
 /* The click point is the centre of the big star (9 9). */
 
 html, body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%239caf88' stroke='%235b6e50' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%237f9e90' stroke='%234e6b62' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, auto;
 }
 
 a, summary, button {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%239caf88' stroke='%235b6e50' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%237f9e90' stroke='%234e6b62' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, pointer;
 }
 
 body {
-  background: var(--bg);
+  background: var(--paper);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--text);
+  font-size: 18px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,8 +59,8 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  fill: #9caf88;
-  stroke: #5b6e50;
+  fill: #7f9e90;
+  stroke: #4e6b62;
   stroke-width: 0.8;
   stroke-linejoin: round;
   overflow: visible;
@@ -129,7 +140,8 @@ html {
 }
 
 body.scrolled .masthead {
-  background-color: var(--bg); /* so content slides under the small name cleanly */
+  background: var(--paper);  /* same silk paper, so content slides under the small name cleanly */
+  background-attachment: fixed;
 }
 
 .name {
@@ -180,7 +192,6 @@ body.scrolled .name-link:hover {
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: multiply;    /* sits into the page like paint on paper */
 }
 
 .koi {
@@ -204,7 +215,7 @@ body.scrolled .name-link:hover {
   color: var(--ink);
   text-decoration: none;
   transform-origin: left center;
-  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);   /* slight springy pop */
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.25s ease;   /* slight springy pop */
 }
 
 .toggle:hover {
@@ -213,7 +224,7 @@ body.scrolled .name-link:hover {
 
 .toggle:focus-visible,
 .name-link:focus-visible {
-  outline: 2px solid #9caf88;
+  outline: 2px solid var(--jade);
   outline-offset: 4px;
 }
 
@@ -346,16 +357,16 @@ body.scrolled .name-link:hover {
   margin-right: 6px;
   vertical-align: -6px;
   fill: none;
-  stroke: #1a1a1a;
+  stroke: var(--ink);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.project-icon .walls  { fill: #f6e3c4; }
-.project-icon .door   { fill: #c98b5b; }
-.project-icon .window { fill: #bfeaf5; }
-.project-icon .chimney { fill: #e4572e; }
+.project-icon .walls  { fill: #efe2c8; }
+.project-icon .door   { fill: #a8653f; }
+.project-icon .window { fill: #c9dbd5; }
+.project-icon .chimney { fill: var(--seal); }
 
 .projects h3 a {
   color: var(--ink);
@@ -382,7 +393,7 @@ body.scrolled .name-link:hover {
   break-inside: avoid;
   margin-bottom: 22px;
   padding: 8px 8px 26px;
-  background: #ffffff;
+  background: #f6f0e2;               /* rice paper */
 }
 
 /* Sketchy pen outline drawn around each polaroid (added by the script in index.html) */
@@ -394,7 +405,7 @@ body.scrolled .name-link:hover {
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: #1a1a1a;
+  stroke: var(--ink);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -422,8 +433,8 @@ body.scrolled .name-link:hover {
   right: 8px;
   bottom: 26px;
   padding: 40px 14px 12px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
-  color: #ffffff;
+  background: linear-gradient(to top, rgba(46, 42, 37, 0.65), rgba(46, 42, 37, 0));
+  color: #f6f0e2;
   font-family: var(--hand);
   font-size: 20px;
   opacity: 0;
@@ -518,3 +529,31 @@ body.scrolled .name-link:hover {
     margin-right: 0;
   }
 }
+
+/* ---------- Moodboard touches ---------- */
+
+/* little vermilion seal stamped beside the name, like the chops on the paintings */
+.seal {
+  display: inline-block;
+  margin-left: 0.18em;
+  padding: 0.12em 0.1em 0.06em;
+  font-family: var(--text);
+  font-size: 0.17em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  writing-mode: vertical-rl;
+  color: #f3e6d6;
+  background: var(--seal);
+  border-radius: 2px;
+  vertical-align: 0.6em;
+  opacity: 0.9;
+  filter: url(#rough);
+}
+
+/* toggles and links pick up the moodboard's accents on hover */
+.toggle:hover { color: var(--seal); }
+.projects h3 a:hover { color: var(--seal); }
+.socials a:hover { color: var(--jade); }
+.section-title { color: var(--ink); }
+.page-dots a.active { background-color: var(--seal); border-color: var(--seal); }
