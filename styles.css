@@ -165,9 +165,35 @@ body.scrolled .name-link:hover {
   padding: calc(var(--gutter) + var(--name-size) * 2.1 + clamp(24px, 5vh, 56px)) var(--gutter) var(--gutter);
 }
 
+/* ---------- Watercolour koi (home screen background) ---------- */
+
+.koi-pond {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;        /* never gets in the way of clicks */
+  z-index: 0;
+}
+
+.koi-defs {
+  position: absolute;
+}
+
+.koi {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  opacity: 0.55;               /* soft, so it stays in the background */
+  mix-blend-mode: multiply;    /* sits into the page like paint on paper */
+  will-change: transform;
+}
+
 /* ---------- Toggles ---------- */
 
 .toggles {
+  position: relative;
+  z-index: 1;                  /* above the koi */
   display: flex;
   flex-direction: column;
 }
@@ -445,6 +471,7 @@ body.scrolled .name-link:hover {
   position: absolute;
   right: var(--gutter);
   bottom: var(--gutter);
+  z-index: 1;                  /* above the koi */
   display: flex;
   gap: 14px;
 }

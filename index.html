@@ -18,6 +18,85 @@
   <main>
     <!-- ===== Home screen ===== -->
     <section class="hero" id="top">
+      <!-- Watercolour koi drifting slowly behind the home screen (decorative only) -->
+      <div class="koi-pond" aria-hidden="true">
+        <svg class="koi-defs" width="0" height="0">
+          <defs>
+            <!-- soft, bleeding watercolour edges + paper grain -->
+            <filter id="koi-wc" x="-25%" y="-40%" width="150%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" result="wobbly"/>
+              <feGaussianBlur in="wobbly" stdDeviation="0.8" result="soft"/>
+              <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="grain"/>
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.2" result="grainMask"/>
+              <feComposite in="soft" in2="grainMask" operator="in"/>
+            </filter>
+
+            <path id="koi-body" d="M82 0 C80 -16 66 -26 40 -27 C10 -28 -30 -20 -58 -10 C-70 -6 -78 -3 -82 0 C-78 3 -70 6 -58 10 C-30 20 10 28 40 27 C66 26 80 16 82 0 Z"/>
+            <clipPath id="koi-clip"><use href="#koi-body"/></clipPath>
+
+            <!-- fins and tail, shared by every fish -->
+            <g id="koi-fins">
+              <!-- flowing tail, sways gently -->
+              <g>
+                <animateTransform attributeName="transform" type="rotate" values="-9 -78 0; 9 -78 0; -9 -78 0" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>
+                <path d="M-76 -2 C-92 -14 -112 -34 -146 -40 C-132 -24 -128 -10 -140 2 C-128 10 -130 26 -146 42 C-112 36 -92 16 -76 2 Z" fill="#f4a27c" opacity="0.45"/>
+                <path d="M-80 -2 C-100 -12 -118 -26 -138 -32 M-82 0 C-104 -2 -122 -4 -134 -2 M-80 2 C-100 12 -118 26 -138 34" fill="none" stroke="#e0693f" stroke-width="1.2" opacity="0.35"/>
+              </g>
+              <!-- side fins, flutter slightly -->
+              <g>
+                <animateTransform attributeName="transform" type="rotate" values="0 34 20; 10 34 20; 0 34 20" dur="2.2s" repeatCount="indefinite"/>
+                <path d="M36 20 C30 40 12 52 -2 46 C10 38 20 28 28 18 Z" fill="#f7b796" opacity="0.5"/>
+              </g>
+              <g>
+                <animateTransform attributeName="transform" type="rotate" values="0 34 -20; -10 34 -20; 0 34 -20" dur="2.2s" repeatCount="indefinite"/>
+                <path d="M36 -20 C30 -40 12 -52 -2 -46 C10 -38 20 -28 28 -18 Z" fill="#f7b796" opacity="0.5"/>
+              </g>
+              <path d="M-30 -18 C-44 -30 -60 -28 -70 -20 C-56 -20 -44 -18 -34 -12 Z" fill="#f7b796" opacity="0.4"/>
+              <path d="M-30 18 C-44 30 -60 28 -70 20 C-56 20 -44 18 -34 12 Z" fill="#f7b796" opacity="0.4"/>
+            </g>
+
+            <!-- Koi A: white with red-orange patches and indigo spots -->
+            <symbol id="koi-a" viewBox="-150 -60 240 120" overflow="visible">
+              <g filter="url(#koi-wc)">
+                <use href="#koi-fins"/>
+                <use href="#koi-body" fill="#fbf3ea" stroke="#e8b49a" stroke-width="1.2"/>
+                <g clip-path="url(#koi-clip)">
+                  <ellipse cx="62" cy="-2" rx="20" ry="15" fill="#e4572e" opacity="0.85"/>
+                  <ellipse cx="6" cy="-6" rx="28" ry="15" fill="#e85d33" opacity="0.8"/>
+                  <ellipse cx="-40" cy="7" rx="20" ry="10" fill="#f07c45" opacity="0.75"/>
+                  <ellipse cx="28" cy="12" rx="7" ry="4.5" fill="#3b4a78" opacity="0.7"/>
+                  <ellipse cx="-18" cy="-12" rx="6" ry="4" fill="#3b4a78" opacity="0.65"/>
+                  <ellipse cx="-56" cy="-3" rx="4.5" ry="3" fill="#3b4a78" opacity="0.6"/>
+                </g>
+                <circle cx="66" cy="-10" r="2.2" fill="#2b2b2b"/>
+                <circle cx="66" cy="10" r="2.2" fill="#2b2b2b"/>
+              </g>
+            </symbol>
+
+            <!-- Koi B: mostly orange with a pale head -->
+            <symbol id="koi-b" viewBox="-150 -60 240 120" overflow="visible">
+              <g filter="url(#koi-wc)">
+                <use href="#koi-fins"/>
+                <use href="#koi-body" fill="#fbefe4" stroke="#e8b49a" stroke-width="1.2"/>
+                <g clip-path="url(#koi-clip)">
+                  <ellipse cx="0" cy="0" rx="52" ry="22" fill="#f08a4b" opacity="0.75"/>
+                  <ellipse cx="-12" cy="-6" rx="30" ry="13" fill="#e04e2a" opacity="0.7"/>
+                  <ellipse cx="-60" cy="0" rx="16" ry="9" fill="#f6a46b" opacity="0.7"/>
+                  <ellipse cx="14" cy="10" rx="5" ry="3.5" fill="#3b4a78" opacity="0.55"/>
+                </g>
+                <circle cx="66" cy="-10" r="2.2" fill="#2b2b2b"/>
+                <circle cx="66" cy="10" r="2.2" fill="#2b2b2b"/>
+              </g>
+            </symbol>
+          </defs>
+        </svg>
+
+        <svg class="koi" style="width:230px;height:115px" viewBox="-150 -60 240 120"><use href="#koi-a"/></svg>
+        <svg class="koi" style="width:200px;height:100px" viewBox="-150 -60 240 120"><use href="#koi-b"/></svg>
+        <svg class="koi" style="width:150px;height:75px" viewBox="-150 -60 240 120"><use href="#koi-a"/></svg>
+      </div>
+
       <nav class="toggles">
         <a class="toggle" href="#about">about me</a>
         <a class="toggle" href="#experience">experience</a>
@@ -295,6 +374,51 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         history.replaceState(null, '', location.pathname);
       });
+    })();
+
+    // ---------- Koi drifting around the home screen ----------
+    (() => {
+      const pond = document.querySelector('.koi-pond');
+      const koi = [...pond.querySelectorAll('.koi')];
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // each fish wanders a slow, looping path (fractions of the home screen's size)
+      const paths = [
+        { cx: 0.68, ax: 0.20, cy: 0.45, ay: 0.28, w1: 0.050, w2: 0.080, w3: 0.110, p1: 0.0, p2: 1.2, p3: 2.0 },
+        { cx: 0.62, ax: 0.24, cy: 0.62, ay: 0.22, w1: 0.040, w2: 0.065, w3: 0.090, p1: 2.4, p2: 0.3, p3: 4.1 },
+        { cx: 0.80, ax: 0.12, cy: 0.30, ay: 0.18, w1: 0.070, w2: 0.100, w3: 0.130, p1: 4.0, p2: 2.6, p3: 1.1 },
+      ];
+
+      const pos = (p, t, W, H) => ({
+        x: W * (p.cx + p.ax * Math.sin(t * p.w1 + p.p1) + p.ax * 0.35 * Math.sin(t * p.w3 + p.p3)),
+        y: H * (p.cy + p.ay * Math.sin(t * p.w2 + p.p2)),
+      });
+
+      function place(t) {
+        const W = pond.clientWidth, H = pond.clientHeight;
+        koi.forEach((el, i) => {
+          const now = pos(paths[i], t, W, H);
+          const next = pos(paths[i], t + 0.1, W, H);
+          const angle = Math.atan2(next.y - now.y, next.x - now.x);   // face the way it's swimming
+          el.style.transform = `translate(${now.x - el.clientWidth / 2}px, ${now.y - el.clientHeight / 2}px) rotate(${angle}rad)`;
+        });
+      }
+
+      if (reduceMotion) {
+        [document.querySelector('.koi-defs'), ...koi].forEach((svg) => svg.pauseAnimations());   // still tails, too
+        place(40);
+        return;
+      }
+
+      // only swim while the home screen is on screen
+      let swimming = true;
+      new IntersectionObserver(([entry]) => { swimming = entry.isIntersecting; })
+        .observe(document.querySelector('.hero'));
+
+      (function loop() {
+        if (swimming) place(performance.now() / 1000 + 40);
+        requestAnimationFrame(loop);
+      })();
     })();
 
     // ---------- Page dots: fill in the dot for whichever page is on screen ----------
