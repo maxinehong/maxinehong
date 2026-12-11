@@ -361,7 +361,7 @@
 
       const SCHOOL = [
         ['mosaic', 360], ['slate', 335], ['amber', 265], ['mosaic', 285],
-        ['cap', 225], ['slate', 215], ['cap', 190],
+        ['cap', 225], ['slate', 215], ['cap', 190], ['amber', 240],
       ];
 
       const el = (tag, attrs, parent) => {
@@ -402,21 +402,25 @@
       });
 
       // --- steering: wander, stay on screen, don't bump into each other ---
-      // pick somewhere to swim to: of a few random spots, the one furthest from every other fish
-      // (and from where they're heading), so the school fills the whole screen, middle included
+      // every fish has its own home area, laid out evenly over the whole screen (rows of 3, 2, 3,
+      // staggered), and wanders around inside it, so there's never a big empty patch anywhere
+      const HOMES = [[0.15, 0.18], [0.5, 0.17], [0.85, 0.18],
+                     [0.32, 0.5], [0.68, 0.5],
+                     [0.15, 0.82], [0.5, 0.83], [0.85, 0.82]];
+      const order = HOMES.map((_, i) => i).sort(() => Math.random() - 0.5);   // mix up which fish goes where
+      fish.forEach((f, k) => {
+        f.home = HOMES[order[k]];
+        f.x = W * f.home[0]; f.y = H * f.home[1];
+        f.spine.forEach((p, i) => { p.x = f.x - Math.cos(f.h) * f.L * i; p.y = f.y - Math.sin(f.h) * f.L * i; });
+        f.tx = f.x; f.ty = f.y;
+      });
+
       function pickTarget(f) {
-        let best = null, bestScore = -1;
-        for (let c = 0; c < 8; c++) {
-          const tx = W * (0.08 + Math.random() * 0.84), ty = H * (0.1 + Math.random() * 0.8);
-          let score = Infinity;
-          for (const o of fish) {
-            if (o === f) continue;
-            score = Math.min(score, Math.hypot(tx - o.x, ty - o.y), Math.hypot(tx - o.tx, ty - o.ty));
-          }
-          if (score > bestScore) { bestScore = score; best = [tx, ty]; }
-        }
-        [f.tx, f.ty] = best;
-        f.retarget = 12 + Math.random() * 10;
+        const rx = W * 0.1, ry = H * 0.13;               // how far from home it roams
+        const ang = Math.random() * Math.PI * 2, r = 0.4 + Math.random() * 0.6;
+        f.tx = W * f.home[0] + Math.cos(ang) * rx * r;
+        f.ty = H * f.home[1] + Math.sin(ang) * ry * r;
+        f.retarget = 8 + Math.random() * 7;
       }
 
       // --- steering: glide toward a spot, keep a little space, stay on screen ---
@@ -428,21 +432,21 @@
           f.wander = (Math.random() - 0.5) * 0.3;
         }
         f.retarget -= dt;
-        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.6) pickTarget(f);
+        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.25) pickTarget(f);
 
-        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 0.6 + f.wander;
+        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 1.0 + f.wander;
         const m = Math.min(W, H) * 0.08;
         if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
           steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
         }
         for (const o of fish) {
           if (o === f) continue;
-          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.6;
+          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.42;
           if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 1.2 * (1 - d / near);
         }
         // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
-        const maxTurn = Math.min(0.5, f.speed / (f.S * 0.5));
-        f.turn += (steer - f.turn) * Math.min(1, dt * 0.6);
+        const maxTurn = Math.min(0.6, f.speed / (f.S * 0.16));
+        f.turn += (steer - f.turn) * Math.min(1, dt * 1.0);
         f.turn = Math.max(-maxTurn, Math.min(maxTurn, f.turn));
         f.h += f.turn * dt;
         f.speed += (f.targetSpeed - f.speed) * Math.min(1, dt * 0.4);
