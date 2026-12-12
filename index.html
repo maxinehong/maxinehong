@@ -12,8 +12,34 @@
 <body>
   <!-- ===== Name: big on the home screen, shrinks into the top-left corner once you scroll ===== -->
   <header class="masthead">
+    <!-- three-line menu button: appears beside the small name once you scroll -->
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu" tabindex="-1">
+      <svg viewBox="0 0 32 24" aria-hidden="true">
+        <path class="menu-line l1" d="M3 4.5 C10 3.6 20 5.2 29 4"/>
+        <path class="menu-line l2" d="M3 12.2 C11 11.4 19 12.8 29 11.8"/>
+        <path class="menu-line l3" d="M3 19.6 C9 20.4 21 18.9 29 19.8"/>
+      </svg>
+    </button>
     <h1 class="name"><a href="#top" class="name-link" aria-label="Maxine Hong, back to top">Maxine<br>Hong<span class="seal" aria-hidden="true">MH</span></a></h1>
   </header>
+
+  <!-- ===== Side menu (opened from the three-line button) ===== -->
+  <div class="menu-scrim" hidden></div>
+  <nav class="side-menu" id="side-menu" aria-label="Site menu" aria-hidden="true">
+    <ol class="side-links">
+      <li><a class="side-link" href="#top">home</a></li>
+      <li><a class="side-link" href="#about">about me</a></li>
+      <li><a class="side-link" href="#experience">experience</a></li>
+      <li><a class="side-link" href="#projects">projects</a></li>
+      <li><a class="side-link" href="#album">album</a></li>
+    </ol>
+    <div class="side-socials">
+      <a href="https://www.linkedin.com/in/maxine-hong" target="_blank" rel="noopener">linkedin</a>
+      <a href="https://github.com/maxinehong" target="_blank" rel="noopener">github</a>
+      <a href="mailto:maxine.hong@uwaterloo.ca">email</a>
+    </div>
+    <span class="seal side-seal" aria-hidden="true">MH</span>
+  </nav>
 
   <main>
     <!-- ===== Home screen ===== -->
@@ -290,7 +316,12 @@
   <script>
     // ---------- Name shrinks into the corner once you scroll off the home screen ----------
     (() => {
-      const update = () => document.body.classList.toggle('scrolled', window.scrollY > 20);
+      const menuBtn = document.querySelector('.menu-btn');
+      const update = () => {
+        const scrolled = window.scrollY > 20;
+        document.body.classList.toggle('scrolled', scrolled);
+        menuBtn.tabIndex = scrolled ? 0 : -1;             // only reachable when it's showing
+      };
       window.addEventListener('scroll', update, { passive: true });
       update();
 
@@ -300,6 +331,46 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         history.replaceState(null, '', location.pathname);
       });
+    })();
+
+    // ---------- Side menu: the three lines beside the small name open it ----------
+    (() => {
+      const btn = document.querySelector('.menu-btn');
+      const menu = document.querySelector('.side-menu');
+      const scrim = document.querySelector('.menu-scrim');
+      const links = [...menu.querySelectorAll('.side-link')];
+      const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
+
+      const setOpen = (open) => {
+        document.body.classList.toggle('menu-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menu.setAttribute('aria-hidden', String(!open));
+        scrim.hidden = !open;
+        menu.querySelectorAll('a').forEach((a) => { a.tabIndex = open ? 0 : -1; });
+        if (open) {
+          // underline whichever page you're on
+          const mid = window.innerHeight / 2;
+          links.forEach((a, i) => {
+            const r = sections[i].getBoundingClientRect();
+            a.classList.toggle('current', r.top <= mid && r.bottom > mid);
+          });
+          links[0].focus({ preventScroll: true });
+        }
+      };
+      setOpen(false);
+
+      btn.addEventListener('click', () => setOpen(!document.body.classList.contains('menu-open')));
+      scrim.addEventListener('click', () => setOpen(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setOpen(false); btn.focus(); }
+      });
+      // pick a page: close the menu and glide there
+      links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+      // back on the home screen the button hides, so close the menu too
+      window.addEventListener('scroll', () => {
+        if (window.scrollY <= 20 && document.body.classList.contains('menu-open')) setOpen(false);
+      }, { passive: true });
     })();
 
     // ---------- Koi swimming around the home screen (Maxine's own drawings) ----------
@@ -659,7 +730,7 @@
         source.start(now);
       }
 
-      document.querySelectorAll('.toggle').forEach((el) => {
+      document.querySelectorAll('.toggle, .side-link, .menu-btn').forEach((el) => {
         el.addEventListener('mouseenter', click);
       });
       // the name only ticks when it's the small one in the corner (after scrolling)

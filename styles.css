@@ -553,3 +553,179 @@ body.scrolled .name-link:hover {
 .socials a:hover { color: var(--jade); }
 .section-title { color: var(--ink); }
 .page-dots a.active { background-color: var(--seal); border-color: var(--seal); }
+
+/* ---------- Three-line menu button + side menu (on the scrolled pages) ---------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+}
+
+.menu-btn {
+  pointer-events: none;
+  flex: none;
+  width: 0;                    /* takes no room on the home screen, so the big name doesn't move */
+  height: 34px;
+  margin-right: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  opacity: 0;
+  overflow: hidden;
+  transition: width 0.5s ease, margin-right 0.5s ease, opacity 0.4s ease;
+}
+
+body.scrolled .menu-btn {
+  pointer-events: auto;
+  width: 34px;
+  margin-right: 14px;
+  opacity: 1;
+  transition-delay: 0.2s;      /* slides in as the name finishes shrinking */
+}
+
+.menu-btn svg {
+  display: block;
+  width: 34px;
+  height: 26px;
+  overflow: visible;
+  filter: url(#rough);         /* same hand-drawn wobble as the doodles */
+}
+
+.menu-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s ease;
+}
+
+.menu-btn:hover .l1 { transform: translateX(-2px); }
+.menu-btn:hover .l3 { transform: translateX(2px); }
+
+/* lines fold into an X while the menu is open */
+body.menu-open .menu-line.l1 { transform: translateY(7.6px) rotate(40deg); }
+body.menu-open .menu-line.l2 { opacity: 0; }
+body.menu-open .menu-line.l3 { transform: translateY(-7.6px) rotate(-40deg); }
+
+.menu-btn:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 4px;
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: rgba(46, 42, 37, 0.18);
+  animation: scrim-in 0.35s ease;
+}
+
+@keyframes scrim-in { from { opacity: 0; } }
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 19;                 /* under the masthead, so the button (now an X) stays on top */
+  width: min(320px, 82vw);
+  padding: calc(var(--gutter) + 110px) var(--gutter) var(--gutter);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  background-attachment: fixed;
+  border-right: 1px solid var(--line);
+  box-shadow: 6px 0 30px rgba(46, 42, 37, 0.08);
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s linear 0.5s;
+}
+
+body.menu-open .side-menu {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
+}
+
+.side-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-link {
+  display: inline-block;
+  padding: 6px 0;
+  font-family: var(--hand);
+  font-size: clamp(26px, 2.4vw, 32px);
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.25s ease;
+}
+
+.side-link:hover,
+.side-link:focus-visible {
+  color: var(--seal);
+  transform: scale(1.08);
+  outline: none;
+}
+
+/* the page you're on gets a little hand-drawn underline */
+.side-link.current {
+  background: no-repeat left 88% / 100% 8px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 C25 2 50 7 98 3' fill='none' stroke='%23b0412d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* staggered slide-in for the links */
+.side-links li {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+body.menu-open .side-links li {
+  opacity: 1;
+  transform: none;
+}
+
+body.menu-open .side-links li:nth-child(1) { transition-delay: 0.12s; }
+body.menu-open .side-links li:nth-child(2) { transition-delay: 0.17s; }
+body.menu-open .side-links li:nth-child(3) { transition-delay: 0.22s; }
+body.menu-open .side-links li:nth-child(4) { transition-delay: 0.27s; }
+body.menu-open .side-links li:nth-child(5) { transition-delay: 0.32s; }
+
+.side-socials {
+  margin-top: auto;
+  display: flex;
+  gap: 18px;
+  font-size: 17px;
+}
+
+.side-socials a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.side-socials a:hover { color: var(--jade); }
+
+.side-seal {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-menu, .side-links li, .menu-line, .menu-btn { transition: none; }
+}
+
+/* while the menu is open the panel itself is the paper behind the small name */
+body.menu-open .masthead {
+  background: transparent;
+}
