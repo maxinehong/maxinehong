@@ -347,7 +347,7 @@
       }).sort((a, b) => a.S - b.S);                        // little ones underneath
 
       function pickTarget(f) {
-        const rx = W * 0.09, ry = H * 0.11;               // how far from home it roams
+        const rx = W * 0.06, ry = H * 0.08;               // how far from home it roams
         const ang = Math.random() * Math.PI * 2, r = 0.4 + Math.random() * 0.6;
         f.tx = W * f.home[0] + Math.cos(ang) * rx * r;
         f.ty = H * f.home[1] + Math.sin(ang) * ry * r;
@@ -374,15 +374,18 @@
         f.retarget -= dt;
         if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.2) pickTarget(f);
 
-        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) + f.wander;
+        // strayed too far from home (e.g. nudged by a neighbour)? head straight back
+        const hx = W * f.home[0], hy = H * f.home[1];
+        if (Math.hypot(f.x - hx, f.y - hy) > Math.min(W, H) * 0.16) { f.tx = hx; f.ty = hy; f.retarget = 4; }
+        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 1.3 + f.wander;
         const m = Math.min(W, H) * 0.06;
         if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
           steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
         }
         for (const o of fish) {
           if (o === f) continue;
-          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.38;
-          if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 1.2 * (1 - d / near);
+          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.3;
+          if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 0.7 * (1 - d / near);
         }
         // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
         const maxTurn = Math.min(0.6, f.speed / (f.S * 0.16));
@@ -420,11 +423,29 @@
           return { x: p.x - dy / d * off, y: p.y + dx / d * off };
         });
       }
+      // a smooth curve through the spine points (Catmull-Rom), so the body bends continuously
+      // instead of kinking at each point. Returns position + "toward the tail" direction.
       function along(q, v) {                              // v: 0 = head, 1 = tail tip
-        const u = v * (N - 1), i = Math.min(N - 2, Math.floor(u)), s = u - i;
-        const a = q[Math.max(0, i - 1)], b = q[Math.min(N - 1, i + 2)];
-        return { x: q[i].x + (q[i + 1].x - q[i].x) * s, y: q[i].y + (q[i + 1].y - q[i].y) * s,
-                 ang: Math.atan2(b.y - a.y, b.x - a.x) };
+        const u = v * (N - 1), i = Math.min(N - 2, Math.floor(u)), t = u - i;
+        const P1 = q[i], P2 = q[i + 1];
+        const P0 = i > 0 ? q[i - 1] : { x: 2 * P1.x - P2.x, y: 2 * P1.y - P2.y };
+        const P3 = i + 2 < N ? q[i + 2] : { x: 2 * P2.x - P1.x, y: 2 * P2.y - P1.y };
+        const c = (a, b, cc, d) => [2 * b, -a + cc, 2 * a - 5 * b + 4 * cc - d, -a + 3 * b - 3 * cc + d];
+        const X = c(P0.x, P1.x, P2.x, P3.x), Y = c(P0.y, P1.y, P2.y, P3.y);
+        return {
+          x: 0.5 * (X[0] + X[1] * t + X[2] * t * t + X[3] * t * t * t),
+          y: 0.5 * (Y[0] + Y[1] * t + Y[2] * t * t + Y[3] * t * t * t),
+          ang: Math.atan2(Y[1] + 2 * Y[2] * t + 3 * Y[3] * t * t, X[1] + 2 * X[2] * t + 3 * X[3] * t * t),
+        };
+      }
+
+      // smooth each traced centre line further, so straightening never shears the strokes
+      for (const k in DRAWINGS) {
+        let m = DRAWINGS[k].mid;
+        for (let pass = 0; pass < 3; pass++) {
+          m = m.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - 4); j <= Math.min(m.length - 1, i + 4); j++) { s += m[j]; n++; } return s / n; });
+        }
+        DRAWINGS[k].mid = m;
       }
 
       // --- renderer: WebGL bends each drawing as one smooth mesh (no seams) ---
@@ -465,7 +486,18 @@
         const locR = gl.getUniformLocation(prog, 'r'), locA = gl.getUniformLocation(prog, 'a');
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        const verts = new Float32Array((ROWS + 1) * 2 * 4);
+        const COLS = 8;
+        const verts = new Float32Array((ROWS + 1) * (COLS + 1) * 4);
+        const idx = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const a = r * (COLS + 1) + c, b = a + 1, d = a + COLS + 1, e = d + 1;
+            idx.push(a, b, d, b, e, d);
+          }
+        }
+        const ibuf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
 
         return function render() {
           gl.viewport(0, 0, canvas.width, canvas.height);
@@ -476,16 +508,18 @@
           for (const f of fish) {
             const img = images[f.kind], mid = DRAWINGS[f.kind].mid;
             const w = img.width * (f.S / img.height), q = bentSpine(f);
+            let o = 0;
             for (let r = 0; r <= ROWS; r++) {
               const v = r / ROWS, p = along(q, v), hx = mid[r];
               const ax = Math.sin(p.ang), ay = -Math.cos(p.ang);          // across the fish, image left → right
-              const o = r * 8;
-              verts[o]     = p.x - ax * hx * w;       verts[o + 1] = p.y - ay * hx * w;       verts[o + 2] = 0; verts[o + 3] = v;
-              verts[o + 4] = p.x + ax * (1 - hx) * w; verts[o + 5] = p.y + ay * (1 - hx) * w; verts[o + 6] = 1; verts[o + 7] = v;
+              for (let c = 0; c <= COLS; c++) {
+                const u = c / COLS, across = (u - hx) * w;
+                verts[o++] = p.x + ax * across; verts[o++] = p.y + ay * across; verts[o++] = u; verts[o++] = v;
+              }
             }
             gl.bindTexture(gl.TEXTURE_2D, textures[f.kind]);
             gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STREAM_DRAW);
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, (ROWS + 1) * 2);
+            gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
           }
         };
       }
