@@ -311,8 +311,9 @@
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // mid: the centre line of each drawing's body, traced from the drawing itself (fraction of
-      // its width, 49 steps from head to tail). The drawings are curved, so the fish is
-      // straightened along this line and the swimming does all the bending.
+      // its width, 49 steps from head to tail). Only its two ends are used: the fish's spine runs
+      // from the head to the tail tip, and every curve Maxine drew stays exactly as drawn,
+      // flexing along with the body as it swims.
       const DRAWINGS = {
         orange: { src: 'koi/orange.png', mid: [0.324, 0.324, 0.324, 0.324, 0.323, 0.325, 0.33, 0.333, 0.336, 0.338, 0.339, 0.34, 0.337, 0.331, 0.324, 0.32, 0.322, 0.329, 0.335, 0.341, 0.35, 0.363, 0.378, 0.393, 0.42, 0.453, 0.486, 0.52, 0.566, 0.612, 0.659, 0.689, 0.718, 0.744, 0.754, 0.742, 0.722, 0.695, 0.667, 0.636, 0.605, 0.586, 0.573, 0.558, 0.538, 0.51, 0.499, 0.486, 0.469] },
         purple: { src: 'koi/purple.png', mid: [0.477, 0.478, 0.476, 0.471, 0.46, 0.451, 0.44, 0.428, 0.414, 0.401, 0.391, 0.384, 0.38, 0.378, 0.379, 0.381, 0.385, 0.392, 0.4, 0.412, 0.426, 0.437, 0.449, 0.458, 0.465, 0.472, 0.479, 0.488, 0.516, 0.545, 0.57, 0.597, 0.628, 0.66, 0.686, 0.695, 0.698, 0.706, 0.708, 0.689, 0.659, 0.622, 0.575, 0.522, 0.462, 0.395, 0.367, 0.338, 0.306] },
@@ -324,11 +325,15 @@
         ['green', 250], ['orange', 240], ['purple', 235],
         ['purple', 205], ['green', 200], ['orange', 195],
       ];
-      // every fish has its own home area, laid out evenly over the screen (3 rows of 3,
-      // staggered), and wanders around inside it, so there's never a big empty patch
-      const HOMES = [[0.14, 0.18], [0.49, 0.15], [0.84, 0.19],
-                     [0.27, 0.5],  [0.6, 0.52],  [0.9, 0.48],
-                     [0.12, 0.84], [0.45, 0.85], [0.78, 0.83]];
+      // Where each fish is heading is a "lane" point that keeps moving: the nine lanes start
+      // evenly spread (rows of 3, staggered), the whole pattern drifts slowly around the screen,
+      // and each lane also wanders on its own long, lazy loop. So the fish travel all over the
+      // home screen but never bunch up or leave a big empty patch.
+      const LANES = [[0.18, 0.22], [0.5, 0.2], [0.82, 0.22],
+                     [0.2, 0.5],  [0.5, 0.5], [0.8, 0.5],
+                     [0.18, 0.78], [0.5, 0.8], [0.82, 0.78]];
+      const TAU = Math.PI * 2;
+      const drift = { px: 95, py: 77, ax: 0.04, ay: 0.04, fx: Math.random() * TAU, fy: Math.random() * TAU };
 
       const N = 12;                 // spine points, head → tail tip
       const ROWS = 48;              // how finely each drawing is bent (matches the 49 centre-line steps)
@@ -337,22 +342,27 @@
 
       let W = pond.clientWidth, H = pond.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
 
-      const order = HOMES.map((_, i) => i).sort(() => Math.random() - 0.5);   // mix up who lives where
+      const order = LANES.map((_, i) => i).sort(() => Math.random() - 0.5);   // mix up who swims where
       const fish = SCHOOL.map(([kind, S], k) => {
-        const home = HOMES[order[k]];
-        const x = W * home[0], y = H * home[1], h = Math.random() * Math.PI * 2, L = S / (N - 1);
-        return { kind, S, L, home, x, y, h, tx: x, ty: y, retarget: 0, turn: 0, wander: 0,
+        const lane = { base: LANES[order[k]], px: 45 + Math.random() * 35, py: 40 + Math.random() * 35,
+                       fx: Math.random() * TAU, fy: Math.random() * TAU };
+        const x = W * lane.base[0], y = H * lane.base[1], h = Math.random() * Math.PI * 2, L = S / (N - 1);
+        return { kind, S, L, lane, x, y, h, tx: x, ty: y, turn: 0, wander: 0,
                  speed: 10, beating: Math.random() < 0.5, beatTimer: Math.random() * 2, amp: 0.5, phase: Math.random() * 6, timer: 0,
                  spine: Array.from({ length: N }, (_, i) => ({ x: x - Math.cos(h) * L * i, y: y - Math.sin(h) * L * i })) };
       }).sort((a, b) => a.S - b.S);                        // little ones underneath
 
-      function pickTarget(f) {
-        const rx = W * 0.06, ry = H * 0.08;               // how far from home it roams
-        const ang = Math.random() * Math.PI * 2, r = 0.4 + Math.random() * 0.6;
-        f.tx = W * f.home[0] + Math.cos(ang) * rx * r;
-        f.ty = H * f.home[1] + Math.sin(ang) * ry * r;
-        f.retarget = 8 + Math.random() * 7;
+      let clock = 0;
+      function laneAt(f, t) {                             // a lane's position at time t (fractions)
+        const l = f.lane;
+        return [l.base[0] + drift.ax * Math.sin(TAU * t / drift.px + drift.fx) + 0.12 * Math.sin(TAU * t / l.px + l.fx),
+                l.base[1] + drift.ay * Math.sin(TAU * t / drift.py + drift.fy) + 0.12 * Math.sin(TAU * t / l.py + l.fy)];
       }
+      fish.forEach((f) => {                               // start each fish on its lane
+        const [lx, ly] = laneAt(f, 0);
+        f.x = W * lx; f.y = H * ly;
+        f.spine.forEach((p, i) => { p.x = f.x - Math.cos(f.h) * f.L * i; p.y = f.y - Math.sin(f.h) * f.L * i; });
+      });
 
       // --- steering: glide toward a spot, keep a little space, stay on screen ---
       function step(f, dt) {
@@ -369,22 +379,24 @@
           f.beatTimer = f.beating ? 1.8 + Math.random() * 2.5 : 1.2 + Math.random() * 2;
           f.power = 0.6 + Math.random() * 0.4;
         }
-        const wantAmp = f.beating ? (f.power || 0.8) : 0.12;
+        let wantAmp = f.beating ? (f.power || 0.8) : 0.12;
+        const lagging = Math.hypot(f.tx - f.x, f.ty - f.y) / f.S;           // far behind its lane → swim harder
+        wantAmp = Math.min(1, wantAmp * Math.max(0.35, Math.min(1.3, lagging)));
         f.amp += (wantAmp - f.amp) * Math.min(1, dt * (f.beating ? 1.6 : 0.9));
-        f.retarget -= dt;
-        if (f.retarget <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < f.S * 0.2) pickTarget(f);
-
-        // strayed too far from home (e.g. nudged by a neighbour)? head straight back
-        const hx = W * f.home[0], hy = H * f.home[1];
-        if (Math.hypot(f.x - hx, f.y - hy) > Math.min(W, H) * 0.16) { f.tx = hx; f.ty = hy; f.retarget = 4; }
-        let steer = angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 1.3 + f.wander;
+        // aim a few seconds ahead on its lane; once it has caught up it just glides on
+        // (instead of circling) until the lane moves on again
+        const [lx, ly] = laneAt(f, clock + 6);
+        f.tx = W * lx; f.ty = H * ly;
+        const gap = Math.hypot(f.tx - f.x, f.ty - f.y);
+        const caughtUp = gap < f.S * 0.35;
+        let steer = (caughtUp ? 0 : angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 0.9) + f.wander;
         const m = Math.min(W, H) * 0.06;
         if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
           steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
         }
         for (const o of fish) {
           if (o === f) continue;
-          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.3;
+          const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.4;
           if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 0.7 * (1 - d / near);
         }
         // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
@@ -392,7 +404,7 @@
         f.turn += (steer - f.turn) * Math.min(1, dt);
         f.turn = Math.max(-maxTurn, Math.min(maxTurn, f.turn));
         f.h += f.turn * dt;
-        f.speed += (f.amp * 30 - f.speed) * Math.min(1, dt * (f.beating ? 0.7 : 0.35));   // thrust vs. a slow glide
+        f.speed += (f.amp * 34 - f.speed) * Math.min(1, dt * (f.beating ? 0.7 : 0.35));   // thrust vs. a slow glide
         f.x += Math.cos(f.h) * f.speed * dt;
         f.y += Math.sin(f.h) * f.speed * dt;
         f.phase += dt * Math.PI * 2 * (0.45 + 0.75 * f.amp);   // roughly one easy beat a second
@@ -439,13 +451,12 @@
         };
       }
 
-      // smooth each traced centre line further, so straightening never shears the strokes
+      // the spine runs straight from the head to the tail tip of each drawing; everything else
+      // (the drawn S-curve, the swept fins and tail) is kept exactly as drawn
       for (const k in DRAWINGS) {
-        let m = DRAWINGS[k].mid;
-        for (let pass = 0; pass < 3; pass++) {
-          m = m.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - 4); j <= Math.min(m.length - 1, i + 4); j++) { s += m[j]; n++; } return s / n; });
-        }
-        DRAWINGS[k].mid = m;
+        const m = DRAWINGS[k].mid, n = m.length;
+        const head = (m[0] + m[1] + m[2]) / 3, tail = (m[n - 1] + m[n - 2] + m[n - 3]) / 3;
+        DRAWINGS[k].mid = m.map((_, i) => head + (tail - head) * i / (n - 1));
       }
 
       // --- renderer: WebGL bends each drawing as one smooth mesh (no seams) ---
@@ -572,7 +583,7 @@
         (function loop(now) {
           const dt = Math.min(0.05, (now - last) / 1000);
           last = now;
-          if (swimming) { fish.forEach((f) => step(f, dt)); render(); }
+          if (swimming) { clock += dt; fish.forEach((f) => step(f, dt)); render(); }
           requestAnimationFrame(loop);
         })(last);
       }).catch(() => {});
