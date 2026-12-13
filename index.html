@@ -442,40 +442,49 @@
           f.timer = 3 + Math.random() * 4;
           f.wander = (Math.random() - 0.5) * 0.3;
         }
-        // swim like a koi: a few slow tail beats push it forward, then it glides with the tail
-        // settling, then beats again. Speed follows the tail, never the other way round.
+        // swim like a koi: stretches of stronger tail beats, then easier, gentler ones. The tail
+        // never stops, and the fish only ever moves as fast as its tail is pushing it, so it
+        // never drifts along with a still body.
         f.beatTimer -= dt;
         if (f.beatTimer <= 0) {
           f.beating = !f.beating;
-          f.beatTimer = f.beating ? 1.8 + Math.random() * 2.5 : 1.2 + Math.random() * 2;
-          f.power = 0.6 + Math.random() * 0.4;
+          f.beatTimer = f.beating ? 1.8 + Math.random() * 2.5 : 1.5 + Math.random() * 2;
+          f.power = 0.65 + Math.random() * 0.35;
         }
-        let wantAmp = f.beating ? (f.power || 0.8) : 0.12;
+        let wantAmp = f.beating ? (f.power || 0.8) : 0.4;
         const lagging = Math.hypot(f.tx - f.x, f.ty - f.y) / f.S;           // far behind its lane → swim harder
-        wantAmp = Math.min(1, wantAmp * Math.max(0.35, Math.min(1.3, lagging)));
-        f.amp += (wantAmp - f.amp) * Math.min(1, dt * (f.beating ? 1.6 : 0.9));
-        // aim a few seconds ahead on its lane; once it has caught up it just glides on
+        wantAmp = Math.max(0.35, Math.min(1, wantAmp * Math.max(0.6, Math.min(1.3, lagging))));
+        f.amp += (wantAmp - f.amp) * Math.min(1, dt * 1.4);
+        // aim a few seconds ahead on its lane; once it has caught up it swims gently on
         // (instead of circling) until the lane moves on again
         const [lx, ly] = laneAt(f, clock + 6);
         f.tx = W * lx; f.ty = H * ly;
         const gap = Math.hypot(f.tx - f.x, f.ty - f.y);
         const caughtUp = gap < f.S * 0.35;
-        let steer = (caughtUp ? 0 : angleDiff(Math.atan2(f.ty - f.y, f.tx - f.x), f.h) * 0.9) + f.wander;
+        // add up everything pulling on the fish as directions first (lane, screen edges,
+        // neighbours), then turn toward the combined direction. Adding the turns themselves
+        // could cancel out when a fish faces the wrong way, and it would swim off the screen.
+        let vx = 0, vy = 0;
+        const pull = (ang, weight) => { vx += Math.cos(ang) * weight; vy += Math.sin(ang) * weight; };
+        if (!caughtUp) pull(Math.atan2(f.ty - f.y, f.tx - f.x), 0.9);
         const m = Math.min(W, H) * 0.06;
-        if (f.x < m || f.x > W - m || f.y < m || f.y > H - m) {
-          steer += angleDiff(Math.atan2(H / 2 - f.y, W / 2 - f.x), f.h) * 0.8;
-        }
+        const outside = Math.max(m - f.x, f.x - (W - m), m - f.y, f.y - (H - m), 0);
+        if (outside > 0) pull(Math.atan2(H / 2 - f.y, W / 2 - f.x), 0.8 + outside / m);   // the further out, the stronger
         for (const o of fish) {
           if (o === f) continue;
           const d = Math.hypot(f.x - o.x, f.y - o.y), near = (f.S + o.S) * 0.4;
-          if (d > 0 && d < near) steer += angleDiff(Math.atan2(f.y - o.y, f.x - o.x), f.h) * 0.7 * (1 - d / near);
+          if (d > 0 && d < near) pull(Math.atan2(f.y - o.y, f.x - o.x), 0.7 * (1 - d / near));
         }
+        let steer = f.wander;
+        if (vx || vy) steer += angleDiff(Math.atan2(vy, vx), f.h) * Math.min(1, Math.hypot(vx, vy));
         // a real koi can't spin on the spot: the slower it swims, the wider it has to turn
         const maxTurn = Math.min(0.6, f.speed / (f.S * 0.16));
         f.turn += (steer - f.turn) * Math.min(1, dt);
         f.turn = Math.max(-maxTurn, Math.min(maxTurn, f.turn));
         f.h += f.turn * dt;
-        f.speed += (f.amp * 34 - f.speed) * Math.min(1, dt * (f.beating ? 0.7 : 0.35));   // thrust vs. a slow glide
+        // speed comes straight from the tail: when the tail eases off the fish slows within a
+        // second or so, instead of coasting along with a still body
+        f.speed += (f.amp * 32 - f.speed) * Math.min(1, dt * 1.8);
         f.x += Math.cos(f.h) * f.speed * dt;
         f.y += Math.sin(f.h) * f.speed * dt;
         f.phase += dt * Math.PI * 2 * (0.45 + 0.75 * f.amp);   // roughly one easy beat a second
