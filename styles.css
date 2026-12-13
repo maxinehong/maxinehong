@@ -15,8 +15,8 @@
   --gutter: clamp(16px, 3vw, 48px);
   /* Controls how much of the front page the name fills — raise or lower to taste */
   --name-size: min(13vw, 21vh);
-  --hand: "Nothing You Could Do", cursive;
-  --text: "Cormorant Garamond", Georgia, serif;
+  --hand: "Gambarino", Georgia, serif;
+  --text: "Gambarino", Georgia, serif;
 }
 
 * {
@@ -533,7 +533,7 @@ body.scrolled .name-link:hover {
 
 /* ---------- Moodboard touches ---------- */
 
-/* little vermilion seal stamped beside the name, like the chops on the paintings */
+/* little vermilion seal, like the chops on the paintings (used in the side menu) */
 .seal {
   display: inline-block;
   margin-left: 0.18em;
