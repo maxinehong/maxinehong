@@ -734,3 +734,19 @@ body.menu-open .side-links li:nth-child(5) { transition-delay: 0.32s; }
 body.menu-open .masthead {
   background: transparent;
 }
+
+/* heading back to the home screen: hide the header while the page glides up, then fade the
+   big name back in (the size change happens while it's invisible) */
+.masthead {
+  transition: background-color 0.4s ease, opacity 0.6s ease;
+}
+
+body.returning .masthead {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+body.returning .name,
+body.returning .menu-btn {
+  transition: none;
+}

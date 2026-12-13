@@ -325,12 +325,26 @@
       window.addEventListener('scroll', update, { passive: true });
       update();
 
-      // clicking the name glides back to the top
-      document.querySelector('.name-link').addEventListener('click', (e) => {
+      // going back to the home screen (the name, the "home" menu link, the top page dot):
+      // the small name and its banner fade away while the page glides up, and the big name
+      // fades back in once the home screen has settled, so you never see it stretch back out
+      const goHome = (e) => {
         e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         history.replaceState(null, '', location.pathname);
-      });
+        if (window.scrollY <= 20) return;
+        document.body.classList.add('returning');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const started = performance.now();
+        (function waitForTop() {
+          if (window.scrollY <= 1 || performance.now() - started > 2500) {
+            update();
+            requestAnimationFrame(() => document.body.classList.remove('returning'));
+          } else {
+            requestAnimationFrame(waitForTop);
+          }
+        })();
+      };
+      document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener('click', goHome));
     })();
 
     // ---------- Side menu: the three lines beside the small name open it ----------
