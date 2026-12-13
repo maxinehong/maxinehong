@@ -21,15 +21,15 @@
   box-sizing: border-box;
 }
 
-/* ---------- Cursor: three sage-green twinkle stars ---------- */
-/* The click point is the centre of the big star (9 9). */
+/* ---------- Cursor: a light blue bubble (with a tiny one beside it) ---------- */
+/* The click point is the centre of the big bubble (12 12). Over links it fills in a little. */
 
 html, body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%237f9e90' stroke='%234e6b62' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23b9e0fb' fill-opacity='0.65' stroke='%237fb8dc' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23b9e0fb' fill-opacity='0.65' stroke='%237fb8dc' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='white'/%3E%3C/svg%3E") 12 12, auto;
 }
 
 a, summary, button {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%237f9e90' stroke='%234e6b62' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M9 1 Q9.6 8.4 17 9 Q9.6 9.6 9 17 Q8.4 9.6 1 9 Q8.4 8.4 9 1Z'/%3E%3Cpath d='M23 9 Q23.5 13.5 28 14 Q23.5 14.5 23 19 Q22.5 14.5 18 14 Q22.5 13.5 23 9Z'/%3E%3Cpath d='M15 21.5 Q15.4 24.6 18.5 25 Q15.4 25.4 15 28.5 Q14.6 25.4 11.5 25 Q14.6 24.6 15 21.5Z'/%3E%3C/g%3E%3C/svg%3E") 9 9, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23b9e0fb' fill-opacity='0.9' stroke='%235c9fcc' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23b9e0fb' fill-opacity='0.9' stroke='%235c9fcc' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='white'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
 body {
@@ -41,25 +41,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Tiny stars that trail behind the cursor (created in the script in index.html) */
-.trail-star {
+/* Little bubbles that float up from the cursor as it moves (created in the script in index.html) */
+.trail-bubble {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
   pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 184, 220, 0.85);
+  background: radial-gradient(circle at 32% 30%,
+    rgba(255, 255, 255, 0.95) 0 14%,
+    rgba(207, 233, 248, 0.55) 30%,
+    rgba(170, 212, 238, 0.22) 72%);
   opacity: 0;
-}
-
-.trail-star svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  fill: #7f9e90;
-  stroke: #4e6b62;
-  stroke-width: 0.8;
-  stroke-linejoin: round;
-  overflow: visible;
+  will-change: transform, opacity;
 }
 
 /* ---------- Reveal: things inside a section fade up when it opens ---------- */

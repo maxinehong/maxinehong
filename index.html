@@ -777,43 +777,67 @@
         </svg>`);
     });
 
-    // ---------- Short trail of tiny sage-green stars following the cursor ----------
+    // ---------- Little bubbles floating up from the cursor as it moves ----------
     (() => {
       const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!hasMouse || reduceMotion) return;
 
-      const COUNT = 10;         // how many stars in the trail
-      const FOLLOW = 0.3;       // how tightly each star follows the one ahead (0–1)
-      const starSvg = '<svg viewBox="0 0 10 10"><path d="M5 0 Q5.4 4.6 10 5 Q5.4 5.4 5 10 Q4.6 5.4 0 5 Q4.6 4.6 5 0Z"/></svg>';
+      const POOL = 28;          // most bubbles on screen at once
+      const SPACING = 13;       // a new bubble every this many px of mouse movement
 
-      const mouse = { x: -100, y: -100 };
-      const stars = [];
-      for (let i = 0; i < COUNT; i++) {
+      const pool = [];
+      for (let i = 0; i < POOL; i++) {
         const el = document.createElement('span');
-        el.className = 'trail-star';
-        el.innerHTML = starSvg;
-        const size = 11 - i * 0.6;   // 11px down to about 5.5px
-        el.style.width = el.style.height = size + 'px';
+        el.className = 'trail-bubble';
         document.body.appendChild(el);
-        stars.push({ el, x: -100, y: -100, size, fade: 1 - i / (COUNT + 3) });
+        pool.push({ el, alive: false });
+      }
+      let next = 0, last = null, travelled = 0;
+
+      function spawn(x, y) {
+        const b = pool[next];
+        next = (next + 1) % POOL;
+        b.alive = true;
+        b.x = x + (Math.random() - 0.5) * 8;
+        b.y = y + (Math.random() - 0.5) * 8;
+        b.size = 5 + Math.random() * 8;                   // 5–13px
+        b.rise = 14 + Math.random() * 22;                 // px per second, floating up
+        b.wob = 2 + Math.random() * 3;                    // side-to-side drift
+        b.wobSpeed = 3 + Math.random() * 3;
+        b.phase = Math.random() * 6.3;
+        b.life = 0;
+        b.dur = 0.9 + Math.random() * 0.8;                // seconds before it pops
+        b.el.style.width = b.el.style.height = b.size + 'px';
       }
 
-      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-      document.addEventListener('mouseleave', () => { mouse.x = mouse.y = -100; });
+      window.addEventListener('mousemove', (e) => {
+        if (last) {
+          travelled += Math.hypot(e.clientX - last.x, e.clientY - last.y);
+          while (travelled > SPACING) { travelled -= SPACING; spawn(e.clientX, e.clientY); }
+        }
+        last = { x: e.clientX, y: e.clientY };
+      });
+      document.addEventListener('mouseleave', () => { last = null; });
 
-      (function animate() {
-        let leadX = mouse.x, leadY = mouse.y;
-        stars.forEach((s) => {
-          s.x += (leadX - s.x) * FOLLOW;
-          s.y += (leadY - s.y) * FOLLOW;
-          const dist = Math.hypot(mouse.x - s.x, mouse.y - s.y);
-          s.el.style.opacity = Math.min(1, dist / 15) * s.fade;
-          s.el.style.transform = `translate(${s.x - s.size / 2}px, ${s.y - s.size / 2}px)`;
-          leadX = s.x; leadY = s.y;
-        });
+      let prev = performance.now();
+      (function animate(now) {
+        const dt = Math.min(0.05, (now - prev) / 1000);
+        prev = now;
+        for (const b of pool) {
+          if (!b.alive) continue;
+          b.life += dt / b.dur;
+          if (b.life >= 1) { b.alive = false; b.el.style.opacity = 0; continue; }
+          const t = b.life * b.dur;
+          const x = b.x + Math.sin(t * b.wobSpeed + b.phase) * b.wob;
+          const y = b.y - b.rise * t;
+          const scale = 0.6 + 0.5 * b.life;               // grows a little as it rises
+          const opacity = Math.min(1, b.life * 6) * Math.pow(1 - b.life, 1.2) * 0.9;
+          b.el.style.opacity = opacity.toFixed(3);
+          b.el.style.transform = `translate(${(x - b.size / 2).toFixed(1)}px, ${(y - b.size / 2).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        }
         requestAnimationFrame(animate);
-      })();
+      })(prev);
     })();
   </script>
 </body>
