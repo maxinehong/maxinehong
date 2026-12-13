@@ -21,15 +21,15 @@
   box-sizing: border-box;
 }
 
-/* ---------- Cursor: a light blue bubble (with a tiny one beside it) ---------- */
+/* ---------- Cursor: a soft grey-blue bubble (with a tiny one beside it) ---------- */
 /* The click point is the centre of the big bubble (12 12). Over links it fills in a little. */
 
 html, body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23b9e0fb' fill-opacity='0.65' stroke='%237fb8dc' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23b9e0fb' fill-opacity='0.65' stroke='%237fb8dc' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='white'/%3E%3C/svg%3E") 12 12, auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23c9d6dc' fill-opacity='0.6' stroke='%238fa4ae' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='%23f7f3ea' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23c9d6dc' fill-opacity='0.6' stroke='%238fa4ae' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='%23f7f3ea'/%3E%3C/svg%3E") 12 12, auto;
 }
 
 a, summary, button {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23b9e0fb' fill-opacity='0.9' stroke='%235c9fcc' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23b9e0fb' fill-opacity='0.9' stroke='%235c9fcc' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='white'/%3E%3C/svg%3E") 12 12, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23c9d6dc' fill-opacity='0.85' stroke='%236f8792' stroke-width='1.4'/%3E%3Cpath d='M6.6 9.6 A6.4 6.4 0 0 1 10 6.2' fill='none' stroke='%23f7f3ea' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='3.4' fill='%23c9d6dc' fill-opacity='0.85' stroke='%236f8792' stroke-width='1'/%3E%3Ccircle cx='22.9' cy='21.9' r='0.9' fill='%23f7f3ea'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
 body {
@@ -49,11 +49,11 @@ body {
   z-index: 100;
   pointer-events: none;
   border-radius: 50%;
-  border: 1px solid rgba(127, 184, 220, 0.85);
+  border: 1px solid rgba(143, 164, 174, 0.8);    /* dusty grey-blue, to sit with the muted palette */
   background: radial-gradient(circle at 32% 30%,
-    rgba(255, 255, 255, 0.95) 0 14%,
-    rgba(207, 233, 248, 0.55) 30%,
-    rgba(170, 212, 238, 0.22) 72%);
+    rgba(247, 243, 234, 0.9) 0 14%,
+    rgba(201, 214, 220, 0.5) 30%,
+    rgba(170, 187, 195, 0.2) 72%);
   opacity: 0;
   will-change: transform, opacity;
 }
