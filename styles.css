@@ -7,11 +7,7 @@
   --jade: #4e6b62;
   --rose: #d39a94;
   --seal: #b0412d;
-  --paper:
-    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 238, 0.55), rgba(255, 250, 238, 0) 65%),
-    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(120, 95, 60, 0.12) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
-    #ebe3d1;
+  --paper: #ebe3d1;          /* one solid silk-paper colour */
   --gutter: clamp(16px, 3vw, 48px);
   /* Controls how much of the front page the name fills — raise or lower to taste */
   --name-size: min(13vw, 21vh);
