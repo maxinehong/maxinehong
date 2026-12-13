@@ -537,24 +537,6 @@ body.scrolled .name-link:hover {
 
 /* ---------- Moodboard touches ---------- */
 
-/* little vermilion seal stamped beside the name, like the chops on the paintings */
-.seal {
-  display: inline-block;
-  margin-left: 0.18em;
-  padding: 0.12em 0.1em 0.06em;
-  font-family: var(--text);
-  font-size: 0.17em;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  writing-mode: vertical-rl;
-  color: #f3e6d6;
-  background: var(--seal);
-  border-radius: 2px;
-  vertical-align: 0.6em;
-  opacity: 0.9;
-  filter: url(#rough);
-}
 
 /* toggles and links pick up the moodboard's accents on hover */
 .toggle:hover { color: var(--seal); }
@@ -723,12 +705,6 @@ body.menu-open .side-links li:nth-child(5) { transition-delay: 0.32s; }
 
 .side-socials a:hover { color: var(--jade); }
 
-.side-seal {
-  position: absolute;
-  right: var(--gutter);
-  bottom: var(--gutter);
-  font-size: 15px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .side-menu, .side-links li, .menu-line, .menu-btn { transition: none; }
