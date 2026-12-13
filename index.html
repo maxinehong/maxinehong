@@ -20,7 +20,7 @@
         <path class="menu-line l3" d="M3 19.6 C9 20.4 21 18.9 29 19.8"/>
       </svg>
     </button>
-    <h1 class="name"><a href="#top" class="name-link" aria-label="Maxine Hong, back to top">Maxine <br>Hong</a></h1>
+    <h1 class="name"><a href="#top" class="name-link" aria-label="Maxine Hong, back to top"><span class="name-first">Maxine</span> <span class="name-second">Hong</span></a></h1>
   </header>
 
   <!-- ===== Side menu (opened from the three-line button) ===== -->
@@ -314,37 +314,43 @@
 
 
   <script>
-    // ---------- Name shrinks into the corner once you scroll off the home screen ----------
+    // ---------- Name shrinks into the corner as you scroll off the home screen ----------
+    // The size follows the scroll position, so scrolling (or gliding) back up grows it back
+    // out smoothly. The paper banner behind the small name only fades in right at the end.
     (() => {
+      const body = document.body;
+      const hero = document.querySelector('.hero');
+      const name = document.querySelector('.name');
+      const first = name.querySelector('.name-first'), second = name.querySelector('.name-second');
       const menuBtn = document.querySelector('.menu-btn');
+
+      // how far "Hong" has to slide to sit under "Maxine" (in em, so it scales with the name)
+      const measure = () => {
+        const em = parseFloat(getComputedStyle(name).fontSize);
+        body.style.setProperty('--hong-x', ((second.offsetLeft - first.offsetLeft) / em).toFixed(3));
+      };
+
       const update = () => {
-        const scrolled = window.scrollY > 20;
-        document.body.classList.toggle('scrolled', scrolled);
+        const raw = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight * 0.85)));
+        const p = raw * raw * (3 - 2 * raw);              // ease in and out
+        body.style.setProperty('--p', p.toFixed(4));
+        body.style.setProperty('--banner', Math.max(0, (raw - 0.9) / 0.1).toFixed(3));
+        const scrolled = raw > 0.95;
+        body.classList.toggle('scrolled', scrolled);
         menuBtn.tabIndex = scrolled ? 0 : -1;             // only reachable when it's showing
       };
       window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', () => { measure(); update(); });
+      measure();
       update();
+      if (document.fonts) document.fonts.ready.then(measure);
 
-      // going back to the home screen (the name, the "home" menu link, the top page dot):
-      // the small name and its banner fade away while the page glides up, and the big name
-      // fades back in once the home screen has settled, so you never see it stretch back out
-      const goHome = (e) => {
+      // the name, the "home" menu link and the top page dot glide back to the home screen
+      document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => {
         e.preventDefault();
-        history.replaceState(null, '', location.pathname);
-        if (window.scrollY <= 20) return;
-        document.body.classList.add('returning');
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        const started = performance.now();
-        (function waitForTop() {
-          if (window.scrollY <= 1 || performance.now() - started > 2500) {
-            update();
-            requestAnimationFrame(() => document.body.classList.remove('returning'));
-          } else {
-            requestAnimationFrame(waitForTop);
-          }
-        })();
-      };
-      document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener('click', goHome));
+        history.replaceState(null, '', location.pathname);
+      }));
     })();
 
     // ---------- Side menu: the three lines beside the small name open it ----------

@@ -136,21 +136,38 @@ html {
   z-index: 20;
   padding: var(--gutter) var(--gutter) 14px;
   pointer-events: none;        /* only the name itself is clickable */
-  transition: background-color 0.4s ease;
+  isolation: isolate;
 }
 
-body.scrolled .masthead {
-  background: var(--paper);  /* same silk paper, so content slides under the small name cleanly */
+/* the silk-paper banner behind the small name only appears once the name has finished
+   shrinking (--banner goes 0 → 1 right at the end), so it never shows while it grows back */
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
   background-attachment: fixed;
+  opacity: var(--banner, 0);
 }
 
+/* --p is how far you've scrolled off the home screen (0 = top, 1 = past it), set by the
+   script. The name shrinks and grows with it, and "Hong" glides from under "Maxine" to
+   beside it, so the change follows your scrolling both ways. */
 .name {
+  --small-name: clamp(22px, 1.8vw, 27px);   /* about the height of the three-line menu button */
   font-family: var(--hand);
-  font-size: var(--name-size);
+  font-size: calc(var(--small-name) + (var(--name-size) - var(--small-name)) * (1 - var(--p, 0)));
   font-weight: 400;
   line-height: 1.05;
   text-align: left;
-  transition: font-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);   /* the shrink / grow */
+  white-space: nowrap;
+}
+
+.name-second {
+  display: inline-block;
+  /* slides sideways first (finishing early), then rises into place, so it never bumps "Maxine" */
+  transform: translate(calc(var(--hong-x, 3.3) * -1em * (1 - min(1, var(--p, 0) * 1.6))), calc(1.05em * (1 - var(--p, 0))));
 }
 
 .name-link {
@@ -158,15 +175,6 @@ body.scrolled .masthead {
   text-decoration: none;
   display: inline-block;
   pointer-events: auto;
-}
-
-body.scrolled .name {
-  font-size: clamp(22px, 1.8vw, 27px);   /* about the height of the three-line menu button */
-  white-space: nowrap;
-}
-
-body.scrolled .name br {
-  display: none;               /* small name sits on one line: "Maxine Hong" */
 }
 
 body.scrolled .name-link:hover {
@@ -731,22 +739,6 @@ body.menu-open .side-links li:nth-child(5) { transition-delay: 0.32s; }
 }
 
 /* while the menu is open the panel itself is the paper behind the small name */
-body.menu-open .masthead {
-  background: transparent;
-}
-
-/* heading back to the home screen: hide the header while the page glides up, then fade the
-   big name back in (the size change happens while it's invisible) */
-.masthead {
-  transition: background-color 0.4s ease, opacity 0.6s ease;
-}
-
-body.returning .masthead {
+body.menu-open .masthead::before {
   opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-body.returning .name,
-body.returning .menu-btn {
-  transition: none;
 }
