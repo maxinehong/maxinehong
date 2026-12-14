@@ -778,23 +778,6 @@ body.menu-open .masthead::before {
 
 /* ---------- HCDSB Budget tool: toggle + animated walkthrough (made-up data) ---------- */
 
-.project-toggle {
-  background: none;
-  border: 0;
-  cursor: inherit;
-}
-
-.project-toggle .caret {
-  display: inline-block;
-  font-family: var(--text);
-  font-size: 0.6em;
-  transition: transform 0.3s ease;
-}
-
-.project-toggle[aria-expanded="true"] .caret {
-  transform: rotate(180deg);
-}
-
 .budget-demo {
   margin: 18px 0 6px;
   max-width: 520px;
@@ -1019,4 +1002,36 @@ body.menu-open .masthead::before {
 
 @media (prefers-reduced-motion: reduce) {
   .bd-cursor, .bd-card.bd-in, .budget-demo { transition: none; animation: none; }
+}
+
+/* ---------- Separate project page (budget-tool.html) ---------- */
+
+.project-main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px var(--gutter) 80px;
+  text-align: center;
+}
+
+.project-main .back-link {
+  display: inline-block;
+  font-size: clamp(20px, 2vw, 24px);
+  margin-bottom: 28px;
+}
+
+.project-main .section-title {
+  margin-bottom: 12px;
+}
+
+.project-lede {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 auto 34px;
+  max-width: 520px;
+}
+
+.project-main .budget-demo {
+  margin: 0 auto;
+  text-align: left;
 }
