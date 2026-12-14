@@ -279,7 +279,12 @@ body.scrolled .name-link:hover {
 
 .experience {
   list-style: none;
-  max-width: 860px;
+  max-width: 720px;
+  margin: 0 auto;             /* the work list sits in the middle of the page */
+}
+
+#experience .section-title {
+  text-align: center;
 }
 
 .job {
