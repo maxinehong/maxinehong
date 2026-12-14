@@ -429,6 +429,20 @@ body.scrolled .name-link:hover {
   opacity: 0.6;
 }
 
+/* project link styled like the home-page toggles: handwriting, springy grow on hover */
+.projects h3 a.project-toggle {
+  display: inline-block;
+  padding: 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  text-decoration: none;
+  vertical-align: -2px;
+}
+
+.projects h3 a.project-toggle:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
 /* ---------- Album ---------- */
 
 /* Photos flow into columns and keep their own shape (nothing gets cropped) */
