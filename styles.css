@@ -284,7 +284,7 @@ body.scrolled .name-link:hover {
 
 .job {
   display: grid;
-  grid-template-columns: 120px 160px minmax(0, 1fr);
+  grid-template-columns: 80px 160px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   padding: 24px 0;
@@ -297,7 +297,7 @@ body.scrolled .name-link:hover {
 
 /* hand-drawn lanyard badge; multiply lets the drawing's paper melt into the page */
 .job-logo {
-  width: 120px;
+  width: 80px;
   height: auto;
   display: block;
   mix-blend-mode: multiply;
