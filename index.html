@@ -281,9 +281,23 @@
                 <path d="M16.1 27.6 C16 22.4 16.2 17 16.1 13.1 C17.3 13 18.5 13.1 19.7 13.2 C19.6 18 19.8 23 19.7 27.6"/>
                 <path d="M22.9 27.6 C22.8 20.5 23 13.6 22.9 8.4 C24.1 8.3 25.3 8.4 26.5 8.5 C26.4 15 26.6 21.6 26.5 27.6"/>
               </svg>
-              <a class="toggle project-toggle" href="https://myproject-bqr54d6vn-maxine17.vercel.app/" target="_blank" rel="noopener">HCDSB Budget tool ↗</a>
+              <button class="toggle project-toggle" type="button" aria-expanded="false" aria-controls="budget-demo">HCDSB Budget tool <span class="caret" aria-hidden="true">▾</span></button>
             </h3>
-            <p>A short sentence about what this project is and what you did.</p>
+            <p>A step-by-step estimator that tells facilities staff what a project will cost before it starts, based on what similar jobs cost in past invoices.</p>
+            <!-- Animated walkthrough of the tool. Every name and number here is made up, so no company data is shown. -->
+            <div class="budget-demo" id="budget-demo" hidden>
+              <div class="bd-monitor">
+                <div class="bd-screen" aria-hidden="true">
+                  <div class="bd-top"><span class="bd-brand">HALTON CATHOLIC</span><span class="bd-app">Budget Estimator</span></div>
+                  <div class="bd-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="bd-card"></div>
+                  <svg class="bd-cursor" viewBox="0 0 16 22"><path d="M1 1 L1 17 L5.2 13 L8 20 L10.8 18.8 L8 12 L14 12 Z"/></svg>
+                </div>
+              </div>
+              <div class="bd-stand"></div>
+              <p class="bd-caption"><span class="bd-num">01</span><span class="bd-cap-text"></span></p>
+              <p class="bd-note">Demo with made-up data</p>
+            </div>
           </li>
           <li>
             <h3>Project two</h3>
@@ -851,6 +865,117 @@
         }
         requestAnimationFrame(animate);
       })(prev);
+    })();
+  </script>
+
+  <script>
+    // ---------- HCDSB Budget tool: toggle open an animated walkthrough (all data is made up) ----------
+    (function () {
+      const btn = document.querySelector('.project-toggle');
+      const demo = document.getElementById('budget-demo');
+      if (!btn || !demo) return;
+      const screen = demo.querySelector('.bd-screen');
+      const card = demo.querySelector('.bd-card');
+      const cursor = demo.querySelector('.bd-cursor');
+      const bars = demo.querySelectorAll('.bd-progress i');
+      const num = demo.querySelector('.bd-num');
+      const capText = demo.querySelector('.bd-cap-text');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const STEPS = [
+        { title: "Who's estimating?", sub: 'Pick your name.', cap: 'Pick a profile',
+          items: [['Jane Smith', 'Facilities'], ['Alex Lee', 'Facilities'], ['+ New profile', '']], pick: 0 },
+        { title: 'Which school?', cap: 'Pick the school',
+          items: [['Sample Elementary', ''], ['Sample Secondary', ''], ['Example Catholic Elementary', ''], ['Example Middle School', '']], pick: 2 },
+        { title: 'What kind of work is it?', cap: 'Pick the kind of work',
+          items: [['Painting', ''], ['Doors', ''], ['Flooring', ''], ['Landscaping', '']], pick: 0 },
+        { title: 'Which project type?', cap: 'Narrow it to a project type',
+          items: [['General Painting', ''], ['Exterior Painting', ''], ['Classroom Painting', ''], ['Gym Painting', '']], pick: 2 },
+        { title: 'A few details', cap: 'Add a few details', form: true },
+        { title: 'Estimate', cap: 'Get an estimate from similar past jobs', result: true }
+      ];
+
+      let timers = [];
+      let running = false;
+      const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+      const stop = () => { timers.forEach(clearTimeout); timers = []; running = false; };
+
+      function pointAt(el, then) {
+        const s = screen.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        cursor.style.transform = 'translate(' + (r.left - s.left + r.width * 0.62) + 'px,' + (r.top - s.top + r.height * 0.55) + 'px)';
+        later(() => { el.classList.add('pressed'); if (then) then(); }, reduce ? 200 : 850);
+      }
+
+      function render(i) {
+        const st = STEPS[i];
+        bars.forEach((b, k) => b.classList.toggle('on', k <= i));
+        num.textContent = '0' + (i + 1);
+        capText.textContent = st.cap;
+        let html = '<p class="bd-step">STEP ' + (i + 1) + ' OF 6</p><h4>' + st.title + '</h4>';
+        if (st.sub) html += '<p class="bd-sub">' + st.sub + '</p>';
+        if (st.items) {
+          html += '<div class="bd-grid">' + st.items.map((it) =>
+            '<div class="bd-opt"><b>' + it[0] + '</b>' + (it[1] ? '<small>' + it[1] + '</small>' : '') + '</div>').join('') + '</div>';
+        } else if (st.form) {
+          html += '<div class="bd-form">' +
+            '<label>How many units?<span class="bd-input"><span class="bd-typed"></span><span class="bd-caret"></span></span></label>' +
+            '<label>Is asbestos present?<span class="bd-seg"><span class="bd-yes">Yes</span><span class="bd-no">No</span></span></label>' +
+            '</div><span class="bd-go">Get estimate →</span>';
+        } else {
+          html += '<div class="bd-result"><div><p class="bd-big">$0</p><p class="bd-range">likely between $21,300 and $28,100</p>' +
+            '<p class="bd-basis">based on 9 similar past jobs</p></div>' +
+            '<div class="bd-chart">' + [42, 58, 51, 70, 64].map((h) => '<i style="--h:' + h + '%"></i>').join('') + '</div></div>';
+        }
+        card.innerHTML = html;
+        card.classList.remove('bd-in'); void card.offsetWidth; card.classList.add('bd-in');
+      }
+
+      function play(i) {
+        if (!running) return;
+        render(i);
+        const st = STEPS[i];
+        const next = () => later(() => play((i + 1) % STEPS.length), reduce ? 900 : 650);
+        if (st.items) {
+          later(() => pointAt(card.querySelectorAll('.bd-opt')[st.pick], next), 500);
+        } else if (st.form) {
+          const typed = card.querySelector('.bd-typed');
+          later(() => pointAt(card.querySelector('.bd-input'), () => {
+            later(() => { typed.textContent = '4'; }, 250);
+            later(() => pointAt(card.querySelector('.bd-no'), () => {
+              later(() => pointAt(card.querySelector('.bd-go'), next), 300);
+            }), 600);
+          }), 400);
+        } else {
+          cursor.style.transform = 'translate(' + screen.clientWidth * 0.72 + 'px,' + screen.clientHeight * 0.82 + 'px)';
+          const big = card.querySelector('.bd-big');
+          const target = 24800, dur = reduce ? 1 : 1100, t0 = Date.now();
+          const tick = setInterval(() => {
+            const k = Math.min(1, (Date.now() - t0) / dur);
+            big.textContent = '$' + (Math.round(target * (1 - Math.pow(1 - k, 3)) / 10) * 10).toLocaleString('en-CA');
+            if (k >= 1 || !running) clearInterval(tick);
+          }, 30);
+          card.querySelector('.bd-chart').classList.add('grow');
+          later(() => play(0), 4200);
+        }
+      }
+
+      function start() { if (running) return; running = true; cursor.style.transform = 'translate(' + screen.clientWidth * 0.5 + 'px,' + screen.clientHeight * 0.8 + 'px)'; play(0); }
+
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        demo.hidden = !open;
+        if (open) start(); else stop();
+      });
+
+      // pause while the demo is scrolled out of view
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (demo.hidden) return;
+          if (e.isIntersecting) start(); else stop();
+        });
+      }).observe(demo);
     })();
   </script>
 </body>
