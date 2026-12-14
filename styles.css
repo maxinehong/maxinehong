@@ -289,7 +289,7 @@ body.scrolled .name-link:hover {
 
 .job {
   display: grid;
-  grid-template-columns: 80px 160px minmax(0, 1fr);
+  grid-template-columns: 80px minmax(0, 1fr) 160px;   /* badge · role · dates */
   gap: 24px;
   align-items: start;
   padding: 24px 0;
@@ -333,6 +333,8 @@ body.scrolled .name-link:hover {
 }
 
 .job-dates {
+  order: 3;                   /* dates sit at the far right end */
+  text-align: right;
   font-family: var(--hand);
   font-size: 18px;
   color: var(--muted);
@@ -366,6 +368,10 @@ body.scrolled .name-link:hover {
   .job {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+
+  .job-dates {
+    text-align: left;
   }
 
   .job-logo {
