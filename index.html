@@ -8,6 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // arriving with a #section (e.g. from a back link): jump straight there instead of gliding down
+    if (location.hash) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      addEventListener('load', () => setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 100));
+    }
+  </script>
 </head>
 <body>
   <!-- ===== Name: big on the home screen, shrinks into the top-left corner once you scroll ===== -->
@@ -232,7 +239,7 @@
             <img class="job-logo" src="logos/cdsb.jpg" alt="Halton Catholic District School Board logo on a lanyard badge" loading="lazy">
             <div class="job-dates">Sept 2026 – Present</div>
             <div class="job-body">
-              <h3>Finance Project Lead <span class="job-org">· Halton Catholic District School Board</span></h3>
+              <h3><a class="job-link" href="work-hcdsb.html">Finance Project Lead</a> <span class="job-org">· Halton Catholic District School Board</span></h3>
               <p class="job-place">Burlington, ON</p>
               <ul>
                 <li>One line about what you did or achieved.</li>
@@ -244,7 +251,7 @@
             <img class="job-logo" src="logos/tree-of-life.jpg" alt="Tree of Life logo on a lanyard badge" loading="lazy">
             <div class="job-dates">Jan 2026 – May 2026</div>
             <div class="job-body">
-              <h3>Sales and Marketing Coordinator <span class="job-org">· Tree of Life</span></h3>
+              <h3><a class="job-link" href="work-tree-of-life-sales.html">Sales and Marketing Coordinator</a> <span class="job-org">· Tree of Life</span></h3>
               <p class="job-place">Mississauga, ON</p>
               <ul>
                 <li>One line about what you did or achieved.</li>
@@ -256,7 +263,7 @@
             <img class="job-logo" src="logos/tree-of-life.jpg" alt="Tree of Life logo on a lanyard badge" loading="lazy">
             <div class="job-dates">May 2025 – Sept 2025</div>
             <div class="job-body">
-              <h3>Supply Chain Assistant <span class="job-org">· Tree of Life</span></h3>
+              <h3><a class="job-link" href="work-tree-of-life-supply.html">Supply Chain Assistant</a> <span class="job-org">· Tree of Life</span></h3>
               <p class="job-place">Mississauga, ON</p>
               <ul>
                 <li>One line about what you did or achieved.</li>
@@ -281,7 +288,7 @@
                 <path d="M16.1 27.6 C16 22.4 16.2 17 16.1 13.1 C17.3 13 18.5 13.1 19.7 13.2 C19.6 18 19.8 23 19.7 27.6"/>
                 <path d="M22.9 27.6 C22.8 20.5 23 13.6 22.9 8.4 C24.1 8.3 25.3 8.4 26.5 8.5 C26.4 15 26.6 21.6 26.5 27.6"/>
               </svg>
-              <a class="toggle project-toggle" href="budget-tool.html">HCDSB Budget tool →</a>
+              <a class="toggle project-toggle" href="budget-tool.html">HCDSB Budget tool</a>
             </h3>
             <p>A step-by-step estimator that tells facilities staff what a project will cost before it starts, based on what similar jobs cost in past invoices.</p>
           </li>

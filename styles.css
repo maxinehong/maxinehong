@@ -1035,3 +1035,136 @@ body.menu-open .masthead::before {
   margin: 0 auto;
   text-align: left;
 }
+
+/* ---------- Budget demo: hover hint + click to expand like a video ---------- */
+
+.bd-stage {
+  position: relative;
+}
+
+.bd-monitor {
+  position: relative;
+}
+
+.bd-hint {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(46, 42, 37, 0.78);
+  color: #f7f3ea;
+  font-family: var(--text);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.bd-monitor:hover .bd-hint,
+.bd-monitor:focus-visible .bd-hint {
+  opacity: 1;
+}
+
+.bd-monitor:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 4px;
+}
+
+.bd-scrim {
+  display: none;
+}
+
+.budget-demo.expanded .bd-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(46, 42, 37, 0.55);
+  animation: bd-fade 0.3s ease-out;
+}
+
+.budget-demo.expanded .bd-stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 41;
+  width: 520px;
+  max-width: none;
+  transform: translate(-50%, -50%) scale(var(--zoom, 1));
+  animation: bd-zoom 0.35s ease-out;
+}
+
+/* while it's big, only the hint over the screen shows; keep the captions readable on the dark backdrop */
+.budget-demo.expanded .bd-caption { color: #f7f3ea; }
+.budget-demo.expanded .bd-note { color: rgba(247, 243, 234, 0.75); }
+
+body.demo-open {
+  overflow: hidden;
+}
+
+@keyframes bd-fade {
+  from { opacity: 0; }
+}
+
+@keyframes bd-zoom {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(calc(var(--zoom, 1) * 0.85)); }
+}
+
+/* ---------- Work: whole row clicks through to its own page ---------- */
+
+.job {
+  position: relative;
+}
+
+.job-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.job-link::after {          /* stretch the link over the whole row */
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.job:hover .job-link {
+  color: var(--seal);
+}
+
+.job-link:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 3px;
+}
+
+/* ---------- Work pages (work-*.html) ---------- */
+
+.work-page .work-badge {
+  width: 110px;
+  margin: 0 auto 10px;
+}
+
+.work-page .work-badge:hover {
+  animation: badge-swing 1.6s ease-out;
+}
+
+.work-meta {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
+.work-points {
+  max-width: 520px;
+  margin: 0 auto;
+  padding-left: 18px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.8;
+}

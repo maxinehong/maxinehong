@@ -18,7 +18,10 @@
 
     <!-- Animated walkthrough of the tool. Every name and number here is made up, so no company data is shown. -->
       <div class="budget-demo" id="budget-demo">
-        <div class="bd-monitor">
+        <div class="bd-scrim"></div>
+        <div class="bd-stage">
+        <div class="bd-monitor" role="button" tabindex="0" aria-label="Expand the demo">
+          <span class="bd-hint">click to expand</span>
           <div class="bd-screen" aria-hidden="true">
             <div class="bd-top"><span class="bd-brand">HALTON CATHOLIC</span><span class="bd-app">Budget Estimator</span></div>
             <div class="bd-progress"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -29,6 +32,7 @@
         <div class="bd-stand"></div>
         <p class="bd-caption"><span class="bd-num">01</span><span class="bd-cap-text"></span></p>
         <p class="bd-note">Demo with made-up data</p>
+        </div>
       </div>
   </main>
   <script>
@@ -65,7 +69,8 @@
       function pointAt(el, then) {
         const s = screen.getBoundingClientRect();
         const r = el.getBoundingClientRect();
-        cursor.style.transform = 'translate(' + (r.left - s.left + r.width * 0.62) + 'px,' + (r.top - s.top + r.height * 0.55) + 'px)';
+        const z = s.width / screen.offsetWidth || 1;      // > 1 while the demo is expanded
+        cursor.style.transform = 'translate(' + (r.left - s.left + r.width * 0.62) / z + 'px,' + (r.top - s.top + r.height * 0.55) / z + 'px)';
         later(() => { el.classList.add('pressed'); if (then) then(); }, reduce ? 200 : 850);
       }
 
@@ -124,6 +129,32 @@
 
       function start() { if (running) return; running = true; cursor.style.transform = 'translate(' + screen.clientWidth * 0.5 + 'px,' + screen.clientHeight * 0.8 + 'px)'; play(0); }
 
+      // ---- click the computer to blow it up like a video; click again / Esc / backdrop to close ----
+      const stage = demo.querySelector('.bd-stage');
+      const monitor = demo.querySelector('.bd-monitor');
+      const hint = demo.querySelector('.bd-hint');
+      const scrim = demo.querySelector('.bd-scrim');
+      function fit() {
+        const z = Math.min((innerWidth * 0.92) / stage.offsetWidth, (innerHeight * 0.9) / stage.offsetHeight);
+        stage.style.setProperty('--zoom', Math.max(1, z).toFixed(3));
+      }
+      function setExpanded(on) {
+        if (on) demo.style.height = demo.offsetHeight + 'px';   // keep the page from jumping
+        demo.classList.toggle('expanded', on);
+        document.body.classList.toggle('demo-open', on);
+        hint.textContent = on ? 'click to close' : 'click to expand';
+        monitor.setAttribute('aria-label', on ? 'Close the demo' : 'Expand the demo');
+        if (on) fit(); else demo.style.height = '';
+        stop(); start();                                        // play from the start, like a video
+      }
+      monitor.addEventListener('click', () => setExpanded(!demo.classList.contains('expanded')));
+      monitor.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); monitor.click(); }
+      });
+      scrim.addEventListener('click', () => setExpanded(false));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && demo.classList.contains('expanded')) setExpanded(false); });
+      addEventListener('resize', () => { if (demo.classList.contains('expanded')) fit(); });
+
       // pause while the demo is scrolled out of view
       new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -132,5 +163,6 @@
       }).observe(demo);
     })();
   </script>
+  <script src="subpage.js"></script>
 </body>
 </html>
